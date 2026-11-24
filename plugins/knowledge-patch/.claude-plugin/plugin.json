@@ -1,0 +1,21 @@
+{
+  "name": "knowledge-patch",
+  "version": "4.20260827.1",
+  "description": "Offline monoplugin that routes three native skills to bundled technology patches through compact generated catalogs.",
+  "author": {
+    "name": "Nevaberry",
+    "url": "https://github.com/Nevaberry"
+  },
+  "homepage": "https://github.com/Nevaberry/nevaberry-plugins",
+  "repository": "https://github.com/Nevaberry/nevaberry-plugins",
+  "license": "MIT",
+  "keywords": [
+    "knowledge-patch",
+    "claude",
+    "codex",
+    "skills",
+    "offline"
+  ],
+  "skills": "./skills-claude/",
+  "commands": "./commands-claude/"
+}

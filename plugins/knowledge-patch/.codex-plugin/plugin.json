@@ -1,0 +1,36 @@
+{
+  "name": "knowledge-patch",
+  "version": "4.20260827.1",
+  "description": "Offline monoplugin that routes three native skills to bundled technology patches through compact generated catalogs.",
+  "author": {
+    "name": "Nevaberry",
+    "url": "https://github.com/Nevaberry"
+  },
+  "homepage": "https://github.com/Nevaberry/nevaberry-plugins",
+  "repository": "https://github.com/Nevaberry/nevaberry-plugins",
+  "license": "MIT",
+  "keywords": [
+    "knowledge-patch",
+    "codex",
+    "claude",
+    "skills",
+    "offline"
+  ],
+  "skills": "./skills-codex/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Knowledge Patch",
+    "shortDescription": "Current tech patches via a compact catalog",
+    "longDescription": "A single offline plugin that bundles current technology knowledge patches outside native discovery, with three routing skills, generated catalogs, and lightweight activation state for priority routing.",
+    "developerName": "Nevaberry",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive"
+    ],
+    "websiteURL": "https://github.com/Nevaberry/nevaberry-plugins",
+    "defaultPrompt": [
+      "Use Knowledge Patch to load current guidance for this stack."
+    ],
+    "brandColor": "#0F766E"
+  }
+}

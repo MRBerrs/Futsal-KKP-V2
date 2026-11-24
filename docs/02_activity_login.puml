@@ -1,0 +1,24 @@
+@startuml
+start
+
+:User membuka aplikasi;
+:User mengisi username dan password;
+:User menekan tombol Login;
+
+if (Input lengkap?) then (Tidak)
+  :Tampilkan pesan input wajib diisi;
+  stop
+else (Ya)
+  :Kirim request login ke PHP API;
+endif
+
+if (Username dan password valid?) then (Tidak)
+  :Tampilkan pesan login gagal;
+  stop
+else (Ya)
+  :Simpan session user;
+  :Buka dashboard sesuai role;
+endif
+
+stop
+@enduml

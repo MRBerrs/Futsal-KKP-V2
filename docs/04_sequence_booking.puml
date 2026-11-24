@@ -1,0 +1,32 @@
+@startuml
+actor Staff
+participant "Flutter App" as Flutter
+participant "PHP REST API" as API
+database MySQL
+
+Staff -> Flutter: Membuka form booking
+Flutter -> API: Meminta data member, lapangan, jadwal
+API -> MySQL: SELECT data master
+MySQL --> API: Data master
+API --> Flutter: Response JSON
+
+Staff -> Flutter: Mengisi data booking
+Flutter -> API: Request pengecekan slot
+API -> MySQL: Cek lapangan, tanggal, dan jadwal
+MySQL --> API: Hasil pengecekan
+API --> Flutter: Slot tersedia atau terpesan
+
+Staff -> Flutter: Menekan tombol Simpan
+Flutter -> API: POST /booking.php
+API -> MySQL: INSERT booking
+
+alt Slot tersedia
+  MySQL --> API: Data berhasil disimpan
+  API --> Flutter: Response booking berhasil
+  Flutter --> Staff: Menampilkan kode booking
+else Slot sudah terpakai
+  MySQL --> API: Duplicate key
+  API --> Flutter: Response slot tidak tersedia
+  Flutter --> Staff: Menampilkan pesan gagal
+end
+@enduml

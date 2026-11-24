@@ -1,0 +1,3194 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-08-27T07:44:00Z",
+  "aliases": {
+    "actions runner": [
+      "github-actions-knowledge-patch"
+    ],
+    "adobe commerce": [
+      "magento-adobe-commerce-knowledge-patch"
+    ],
+    "adyen": [
+      "adyen-knowledge-patch"
+    ],
+    "adyen api": [
+      "adyen-knowledge-patch"
+    ],
+    "adyen checkout": [
+      "adyen-knowledge-patch"
+    ],
+    "adyen knowledge patch": [
+      "adyen-knowledge-patch"
+    ],
+    "agopengps": [
+      "agopengps-knowledge-patch"
+    ],
+    "agopengps knowledge patch": [
+      "agopengps-knowledge-patch"
+    ],
+    "agp": [
+      "android-sdk-knowledge-patch"
+    ],
+    "ai sdk": [
+      "vercel-ai-sdk-knowledge-patch"
+    ],
+    "airflow": [
+      "airflow-knowledge-patch"
+    ],
+    "airflow knowledge patch": [
+      "airflow-knowledge-patch"
+    ],
+    "alembic": [
+      "alembic-knowledge-patch"
+    ],
+    "alembic knowledge patch": [
+      "alembic-knowledge-patch"
+    ],
+    "alembic migrations": [
+      "alembic-knowledge-patch"
+    ],
+    "android": [
+      "android-sdk-knowledge-patch"
+    ],
+    "android api": [
+      "android-sdk-knowledge-patch"
+    ],
+    "android compose": [
+      "jetpack-compose-knowledge-patch"
+    ],
+    "android gradle plugin": [
+      "android-sdk-knowledge-patch"
+    ],
+    "android sdk": [
+      "android-sdk-knowledge-patch"
+    ],
+    "android sdk knowledge patch": [
+      "android-sdk-knowledge-patch"
+    ],
+    "angular": [
+      "angular-knowledge-patch"
+    ],
+    "angular cli": [
+      "angular-knowledge-patch"
+    ],
+    "angular knowledge patch": [
+      "angular-knowledge-patch"
+    ],
+    "ansible": [
+      "ansible-knowledge-patch"
+    ],
+    "ansible core": [
+      "ansible-knowledge-patch"
+    ],
+    "ansible knowledge patch": [
+      "ansible-knowledge-patch"
+    ],
+    "ansible playbook": [
+      "ansible-knowledge-patch"
+    ],
+    "anthropic": [
+      "anthropic-api-knowledge-patch"
+    ],
+    "anthropic api": [
+      "anthropic-api-knowledge-patch"
+    ],
+    "anthropic api knowledge patch": [
+      "anthropic-api-knowledge-patch"
+    ],
+    "aog": [
+      "agopengps-knowledge-patch"
+    ],
+    "apache airflow": [
+      "airflow-knowledge-patch"
+    ],
+    "apache cassandra": [
+      "cassandra-knowledge-patch"
+    ],
+    "apache flink": [
+      "apache-flink-knowledge-patch"
+    ],
+    "apache flink knowledge patch": [
+      "apache-flink-knowledge-patch"
+    ],
+    "apache iceberg": [
+      "apache-iceberg-knowledge-patch"
+    ],
+    "apache iceberg knowledge patch": [
+      "apache-iceberg-knowledge-patch"
+    ],
+    "apache kafka": [
+      "apache-kafka-knowledge-patch"
+    ],
+    "apache kafka knowledge patch": [
+      "apache-kafka-knowledge-patch"
+    ],
+    "apache spark": [
+      "apache-spark-knowledge-patch"
+    ],
+    "apache spark knowledge patch": [
+      "apache-spark-knowledge-patch"
+    ],
+    "apollo": [
+      "apollo-graphql-knowledge-patch"
+    ],
+    "apollo client": [
+      "apollo-graphql-knowledge-patch"
+    ],
+    "apollo graphql": [
+      "apollo-graphql-knowledge-patch"
+    ],
+    "apollo graphql knowledge patch": [
+      "apollo-graphql-knowledge-patch"
+    ],
+    "apollo router": [
+      "apollo-graphql-knowledge-patch"
+    ],
+    "apollo server": [
+      "apollo-graphql-knowledge-patch"
+    ],
+    "apple ios sdk": [
+      "ios-sdk-knowledge-patch"
+    ],
+    "apple pay": [
+      "apple-pay-knowledge-patch"
+    ],
+    "apple pay knowledge patch": [
+      "apple-pay-knowledge-patch"
+    ],
+    "apple pay on the web": [
+      "apple-pay-knowledge-patch"
+    ],
+    "applepay": [
+      "apple-pay-knowledge-patch"
+    ],
+    "application set": [
+      "argo-cd-knowledge-patch"
+    ],
+    "aqua trivy": [
+      "trivy-knowledge-patch"
+    ],
+    "arch": [
+      "arch-knowledge-patch"
+    ],
+    "arch knowledge patch": [
+      "arch-knowledge-patch"
+    ],
+    "arch linux": [
+      "arch-knowledge-patch"
+    ],
+    "archlinux": [
+      "arch-knowledge-patch"
+    ],
+    "argo cd": [
+      "argo-cd-knowledge-patch"
+    ],
+    "argo cd knowledge patch": [
+      "argo-cd-knowledge-patch"
+    ],
+    "argocd": [
+      "argo-cd-knowledge-patch"
+    ],
+    "asp net core": [
+      "aspnet-core-knowledge-patch"
+    ],
+    "aspnet": [
+      "aspnet-core-knowledge-patch"
+    ],
+    "aspnet core": [
+      "aspnet-core-knowledge-patch"
+    ],
+    "aspnet core knowledge patch": [
+      "aspnet-core-knowledge-patch"
+    ],
+    "astral uv": [
+      "uv-knowledge-patch"
+    ],
+    "astro": [
+      "astro-knowledge-patch"
+    ],
+    "astro js": [
+      "astro-knowledge-patch"
+    ],
+    "astro knowledge patch": [
+      "astro-knowledge-patch"
+    ],
+    "astrojs": [
+      "astro-knowledge-patch"
+    ],
+    "auth js": [
+      "authjs-knowledge-patch"
+    ],
+    "authjs": [
+      "authjs-knowledge-patch"
+    ],
+    "authjs knowledge patch": [
+      "authjs-knowledge-patch"
+    ],
+    "authkit": [
+      "workos-knowledge-patch"
+    ],
+    "aws cdk": [
+      "aws-cdk-knowledge-patch"
+    ],
+    "aws cdk knowledge patch": [
+      "aws-cdk-knowledge-patch"
+    ],
+    "aws cloud development kit": [
+      "aws-cdk-knowledge-patch"
+    ],
+    "aws sdk": [
+      "aws-sdk-knowledge-patch"
+    ],
+    "aws sdk knowledge patch": [
+      "aws-sdk-knowledge-patch"
+    ],
+    "axum": [
+      "axum-knowledge-patch"
+    ],
+    "axum knowledge patch": [
+      "axum-knowledge-patch"
+    ],
+    "axum rs": [
+      "axum-knowledge-patch"
+    ],
+    "azure": [
+      "azure-knowledge-patch"
+    ],
+    "azure knowledge patch": [
+      "azure-knowledge-patch"
+    ],
+    "better auth": [
+      "better-auth-knowledge-patch"
+    ],
+    "better auth knowledge patch": [
+      "better-auth-knowledge-patch"
+    ],
+    "betterauth": [
+      "better-auth-knowledge-patch"
+    ],
+    "big commerce": [
+      "bigcommerce-knowledge-patch"
+    ],
+    "bigcommerce": [
+      "bigcommerce-knowledge-patch"
+    ],
+    "bigcommerce api": [
+      "bigcommerce-knowledge-patch"
+    ],
+    "bigcommerce knowledge patch": [
+      "bigcommerce-knowledge-patch"
+    ],
+    "biome": [
+      "biome-knowledge-patch"
+    ],
+    "biome js": [
+      "biome-knowledge-patch"
+    ],
+    "biome knowledge patch": [
+      "biome-knowledge-patch"
+    ],
+    "biomejs": [
+      "biome-knowledge-patch"
+    ],
+    "boto3": [
+      "aws-sdk-knowledge-patch"
+    ],
+    "botocore": [
+      "aws-sdk-knowledge-patch"
+    ],
+    "bun": [
+      "bun-knowledge-patch"
+    ],
+    "bun js": [
+      "bun-knowledge-patch"
+    ],
+    "bun knowledge patch": [
+      "bun-knowledge-patch"
+    ],
+    "bunjs": [
+      "bun-knowledge-patch"
+    ],
+    "c": [
+      "c-cpp-knowledge-patch",
+      "dotnet-csharp-knowledge-patch"
+    ],
+    "c and c": [
+      "c-cpp-knowledge-patch"
+    ],
+    "c c": [
+      "c-cpp-knowledge-patch"
+    ],
+    "c cpp": [
+      "c-cpp-knowledge-patch"
+    ],
+    "c cpp knowledge patch": [
+      "c-cpp-knowledge-patch"
+    ],
+    "caddy": [
+      "caddy-knowledge-patch"
+    ],
+    "caddy knowledge patch": [
+      "caddy-knowledge-patch"
+    ],
+    "caddy server": [
+      "caddy-knowledge-patch"
+    ],
+    "caddyserver": [
+      "caddy-knowledge-patch"
+    ],
+    "cargo": [
+      "cargo-knowledge-patch",
+      "rust-knowledge-patch"
+    ],
+    "cargo knowledge patch": [
+      "cargo-knowledge-patch"
+    ],
+    "cargo package manager": [
+      "cargo-knowledge-patch"
+    ],
+    "cassandra": [
+      "cassandra-knowledge-patch"
+    ],
+    "cassandra knowledge patch": [
+      "cassandra-knowledge-patch"
+    ],
+    "cdk": [
+      "aws-cdk-knowledge-patch"
+    ],
+    "celery": [
+      "celery-knowledge-patch"
+    ],
+    "celery knowledge patch": [
+      "celery-knowledge-patch"
+    ],
+    "celery task queue": [
+      "celery-knowledge-patch"
+    ],
+    "centos": [
+      "centos-stream-knowledge-patch"
+    ],
+    "centos stream": [
+      "centos-stream-knowledge-patch"
+    ],
+    "centos stream knowledge patch": [
+      "centos-stream-knowledge-patch"
+    ],
+    "cert manager": [
+      "cert-manager-knowledge-patch"
+    ],
+    "cert manager knowledge patch": [
+      "cert-manager-knowledge-patch"
+    ],
+    "certmanager": [
+      "cert-manager-knowledge-patch"
+    ],
+    "cfa": [
+      "lavaan-cfa-knowledge-patch"
+    ],
+    "chart yaml": [
+      "helm-knowledge-patch"
+    ],
+    "chrony": [
+      "chrony-knowledge-patch"
+    ],
+    "chrony knowledge patch": [
+      "chrony-knowledge-patch"
+    ],
+    "chronyc": [
+      "chrony-knowledge-patch"
+    ],
+    "chronyd": [
+      "chrony-knowledge-patch"
+    ],
+    "claude api": [
+      "anthropic-api-knowledge-patch"
+    ],
+    "clerk": [
+      "clerk-knowledge-patch"
+    ],
+    "clerk js": [
+      "clerk-knowledge-patch"
+    ],
+    "clerk knowledge patch": [
+      "clerk-knowledge-patch"
+    ],
+    "clerkjs": [
+      "clerk-knowledge-patch"
+    ],
+    "clickhouse": [
+      "clickhouse-knowledge-patch"
+    ],
+    "clickhouse client": [
+      "clickhouse-knowledge-patch"
+    ],
+    "clickhouse knowledge patch": [
+      "clickhouse-knowledge-patch"
+    ],
+    "clickhouse server": [
+      "clickhouse-knowledge-patch"
+    ],
+    "cloud config": [
+      "cloud-init-knowledge-patch"
+    ],
+    "cloud init": [
+      "cloud-init-knowledge-patch"
+    ],
+    "cloud init knowledge patch": [
+      "cloud-init-knowledge-patch"
+    ],
+    "cloudflare d1": [
+      "cloudflare-d1-knowledge-patch"
+    ],
+    "cloudflare d1 knowledge patch": [
+      "cloudflare-d1-knowledge-patch"
+    ],
+    "cloudflare database": [
+      "cloudflare-d1-knowledge-patch"
+    ],
+    "cloudflare do": [
+      "cloudflare-durable-objects-knowledge-patch"
+    ],
+    "cloudflare durable objects": [
+      "cloudflare-durable-objects-knowledge-patch"
+    ],
+    "cloudflare durable objects knowledge patch": [
+      "cloudflare-durable-objects-knowledge-patch"
+    ],
+    "cloudflare worker": [
+      "cloudflare-workers-knowledge-patch"
+    ],
+    "cloudflare workers": [
+      "cloudflare-workers-knowledge-patch"
+    ],
+    "cloudflare workers knowledge patch": [
+      "cloudflare-workers-knowledge-patch"
+    ],
+    "codex": [
+      "codex-knowledge-patch"
+    ],
+    "codex cli": [
+      "codex-knowledge-patch"
+    ],
+    "codex knowledge patch": [
+      "codex-knowledge-patch"
+    ],
+    "component stories": [
+      "storybook-knowledge-patch"
+    ],
+    "compose": [
+      "jetpack-compose-knowledge-patch"
+    ],
+    "compose ui": [
+      "jetpack-compose-knowledge-patch"
+    ],
+    "confirmatory factor analysis": [
+      "lavaan-cfa-knowledge-patch"
+    ],
+    "consul": [
+      "consul-knowledge-patch"
+    ],
+    "consul knowledge patch": [
+      "consul-knowledge-patch"
+    ],
+    "cosign": [
+      "sigstore-cosign-knowledge-patch"
+    ],
+    "cpp": [
+      "c-cpp-knowledge-patch"
+    ],
+    "cpython": [
+      "python-knowledge-patch"
+    ],
+    "cran": [
+      "r-cran-knowledge-patch"
+    ],
+    "cruby": [
+      "ruby-knowledge-patch"
+    ],
+    "csf": [
+      "storybook-knowledge-patch"
+    ],
+    "csharp": [
+      "dotnet-csharp-knowledge-patch"
+    ],
+    "ctap": [
+      "webauthn-passkeys-knowledge-patch"
+    ],
+    "cyclonedx": [
+      "sbom-spdx-cyclonedx-knowledge-patch"
+    ],
+    "d1": [
+      "cloudflare-d1-knowledge-patch"
+    ],
+    "dagster": [
+      "dagster-knowledge-patch"
+    ],
+    "dagster knowledge patch": [
+      "dagster-knowledge-patch"
+    ],
+    "data distribution service": [
+      "dds-knowledge-patch"
+    ],
+    "data distribution service dds": [
+      "dds-knowledge-patch"
+    ],
+    "dbt": [
+      "dbt-knowledge-patch"
+    ],
+    "dbt core": [
+      "dbt-knowledge-patch"
+    ],
+    "dbt knowledge patch": [
+      "dbt-knowledge-patch"
+    ],
+    "dds": [
+      "dds-knowledge-patch"
+    ],
+    "dds knowledge patch": [
+      "dds-knowledge-patch"
+    ],
+    "ddsi rtps": [
+      "dds-knowledge-patch"
+    ],
+    "debian": [
+      "debian-knowledge-patch"
+    ],
+    "debian knowledge patch": [
+      "debian-knowledge-patch"
+    ],
+    "debian linux": [
+      "debian-knowledge-patch"
+    ],
+    "deno": [
+      "deno-knowledge-patch"
+    ],
+    "deno knowledge patch": [
+      "deno-knowledge-patch"
+    ],
+    "denoland": [
+      "deno-knowledge-patch"
+    ],
+    "dev containers": [
+      "devcontainers-knowledge-patch"
+    ],
+    "devcontainer": [
+      "devcontainers-knowledge-patch"
+    ],
+    "devcontainers": [
+      "devcontainers-knowledge-patch"
+    ],
+    "devcontainers knowledge patch": [
+      "devcontainers-knowledge-patch"
+    ],
+    "development containers": [
+      "devcontainers-knowledge-patch"
+    ],
+    "dhl": [
+      "dhl-shipping-knowledge-patch"
+    ],
+    "dhl parcel api": [
+      "dhl-shipping-knowledge-patch"
+    ],
+    "dhl shipping": [
+      "dhl-shipping-knowledge-patch"
+    ],
+    "dhl shipping knowledge patch": [
+      "dhl-shipping-knowledge-patch"
+    ],
+    "dioxus": [
+      "dioxus-knowledge-patch"
+    ],
+    "dioxus knowledge patch": [
+      "dioxus-knowledge-patch"
+    ],
+    "django": [
+      "django-knowledge-patch"
+    ],
+    "django framework": [
+      "django-knowledge-patch"
+    ],
+    "django knowledge patch": [
+      "django-knowledge-patch"
+    ],
+    "dnf 5": [
+      "dnf5-security-updates-knowledge-patch"
+    ],
+    "dnf5": [
+      "dnf5-security-updates-knowledge-patch"
+    ],
+    "dnf5 security": [
+      "dnf5-security-updates-knowledge-patch"
+    ],
+    "dnf5 security updates": [
+      "dnf5-security-updates-knowledge-patch"
+    ],
+    "dnf5 security updates knowledge patch": [
+      "dnf5-security-updates-knowledge-patch"
+    ],
+    "docker": [
+      "docker-knowledge-patch"
+    ],
+    "docker compose": [
+      "docker-knowledge-patch"
+    ],
+    "docker knowledge patch": [
+      "docker-knowledge-patch"
+    ],
+    "dotnet": [
+      "dotnet-csharp-knowledge-patch"
+    ],
+    "dotnet csharp": [
+      "dotnet-csharp-knowledge-patch"
+    ],
+    "dotnet csharp knowledge patch": [
+      "dotnet-csharp-knowledge-patch"
+    ],
+    "drizzle": [
+      "drizzle-knowledge-patch"
+    ],
+    "drizzle kit": [
+      "drizzle-knowledge-patch"
+    ],
+    "drizzle knowledge patch": [
+      "drizzle-knowledge-patch"
+    ],
+    "drizzle orm": [
+      "drizzle-knowledge-patch"
+    ],
+    "duck db": [
+      "duckdb-knowledge-patch"
+    ],
+    "duckdb": [
+      "duckdb-knowledge-patch"
+    ],
+    "duckdb cli": [
+      "duckdb-knowledge-patch"
+    ],
+    "duckdb knowledge patch": [
+      "duckdb-knowledge-patch"
+    ],
+    "durable objects": [
+      "cloudflare-durable-objects-knowledge-patch"
+    ],
+    "dx": [
+      "dioxus-knowledge-patch"
+    ],
+    "eas": [
+      "expo-knowledge-patch"
+    ],
+    "easy post": [
+      "easypost-knowledge-patch"
+    ],
+    "easypost": [
+      "easypost-knowledge-patch"
+    ],
+    "easypost api": [
+      "easypost-knowledge-patch"
+    ],
+    "easypost knowledge patch": [
+      "easypost-knowledge-patch"
+    ],
+    "elastic search": [
+      "elasticsearch-knowledge-patch"
+    ],
+    "elasticsearch": [
+      "elasticsearch-knowledge-patch"
+    ],
+    "elasticsearch knowledge patch": [
+      "elasticsearch-knowledge-patch"
+    ],
+    "electron": [
+      "electron-knowledge-patch"
+    ],
+    "electron js": [
+      "electron-knowledge-patch"
+    ],
+    "electron knowledge patch": [
+      "electron-knowledge-patch"
+    ],
+    "electronjs": [
+      "electron-knowledge-patch"
+    ],
+    "elixir": [
+      "elixir-knowledge-patch"
+    ],
+    "elixir knowledge patch": [
+      "elixir-knowledge-patch"
+    ],
+    "elixir lang": [
+      "elixir-knowledge-patch"
+    ],
+    "engine x": [
+      "nginx-knowledge-patch"
+    ],
+    "envoy": [
+      "envoy-knowledge-patch"
+    ],
+    "envoy knowledge patch": [
+      "envoy-knowledge-patch"
+    ],
+    "envoy proxy": [
+      "envoy-knowledge-patch"
+    ],
+    "epsg 4326": [
+      "geodesy-wgs84-knowledge-patch"
+    ],
+    "erlang": [
+      "erlang-otp-knowledge-patch"
+    ],
+    "erlang otp": [
+      "erlang-otp-knowledge-patch"
+    ],
+    "erlang otp knowledge patch": [
+      "erlang-otp-knowledge-patch"
+    ],
+    "es": [
+      "elasticsearch-knowledge-patch"
+    ],
+    "eslint": [
+      "eslint-knowledge-patch"
+    ],
+    "eslint flat config": [
+      "eslint-knowledge-patch"
+    ],
+    "eslint knowledge patch": [
+      "eslint-knowledge-patch"
+    ],
+    "eslintjs": [
+      "eslint-knowledge-patch"
+    ],
+    "eso": [
+      "external-secrets-knowledge-patch"
+    ],
+    "esp idf": [
+      "esp-idf-knowledge-patch"
+    ],
+    "esp idf knowledge patch": [
+      "esp-idf-knowledge-patch"
+    ],
+    "espressif idf": [
+      "esp-idf-knowledge-patch"
+    ],
+    "expo": [
+      "expo-knowledge-patch"
+    ],
+    "expo go": [
+      "expo-knowledge-patch"
+    ],
+    "expo knowledge patch": [
+      "expo-knowledge-patch"
+    ],
+    "expo sdk": [
+      "expo-knowledge-patch"
+    ],
+    "express": [
+      "express-knowledge-patch"
+    ],
+    "express js": [
+      "express-knowledge-patch"
+    ],
+    "express knowledge patch": [
+      "express-knowledge-patch"
+    ],
+    "expressjs": [
+      "express-knowledge-patch"
+    ],
+    "external secrets": [
+      "external-secrets-knowledge-patch"
+    ],
+    "external secrets knowledge patch": [
+      "external-secrets-knowledge-patch"
+    ],
+    "external secrets operator": [
+      "external-secrets-knowledge-patch"
+    ],
+    "fast api": [
+      "fastapi-knowledge-patch"
+    ],
+    "fastapi": [
+      "fastapi-knowledge-patch"
+    ],
+    "fastapi knowledge patch": [
+      "fastapi-knowledge-patch"
+    ],
+    "fedex": [
+      "fedex-shipping-knowledge-patch"
+    ],
+    "fedex api": [
+      "fedex-shipping-knowledge-patch"
+    ],
+    "fedex shipping": [
+      "fedex-shipping-knowledge-patch"
+    ],
+    "fedex shipping knowledge patch": [
+      "fedex-shipping-knowledge-patch"
+    ],
+    "fedora": [
+      "fedora-knowledge-patch"
+    ],
+    "fedora knowledge patch": [
+      "fedora-knowledge-patch"
+    ],
+    "fedora linux": [
+      "fedora-knowledge-patch"
+    ],
+    "fido2": [
+      "webauthn-passkeys-knowledge-patch"
+    ],
+    "flink": [
+      "apache-flink-knowledge-patch"
+    ],
+    "fluent bit": [
+      "fluent-bit-knowledge-patch"
+    ],
+    "fluent bit knowledge patch": [
+      "fluent-bit-knowledge-patch"
+    ],
+    "fluentbit": [
+      "fluent-bit-knowledge-patch"
+    ],
+    "flutter": [
+      "flutter-knowledge-patch"
+    ],
+    "flutter knowledge patch": [
+      "flutter-knowledge-patch"
+    ],
+    "flutter sdk": [
+      "flutter-knowledge-patch"
+    ],
+    "flux": [
+      "flux-cd-knowledge-patch"
+    ],
+    "flux 2": [
+      "flux-cd-knowledge-patch"
+    ],
+    "flux cd": [
+      "flux-cd-knowledge-patch"
+    ],
+    "flux cd knowledge patch": [
+      "flux-cd-knowledge-patch"
+    ],
+    "fluxcd": [
+      "flux-cd-knowledge-patch"
+    ],
+    "gateway api": [
+      "kubernetes-gateway-api-knowledge-patch"
+    ],
+    "gazebo": [
+      "gazebo-sim-knowledge-patch"
+    ],
+    "gazebo sim": [
+      "gazebo-sim-knowledge-patch"
+    ],
+    "gazebo sim knowledge patch": [
+      "gazebo-sim-knowledge-patch"
+    ],
+    "gazebo simulator": [
+      "gazebo-sim-knowledge-patch"
+    ],
+    "gcloud": [
+      "gcp-knowledge-patch"
+    ],
+    "gcp": [
+      "gcp-knowledge-patch"
+    ],
+    "gcp knowledge patch": [
+      "gcp-knowledge-patch"
+    ],
+    "gdal": [
+      "gdal-knowledge-patch"
+    ],
+    "gdal knowledge patch": [
+      "gdal-knowledge-patch"
+    ],
+    "gemini api": [
+      "google-gemini-api-knowledge-patch"
+    ],
+    "geo pandas": [
+      "geopandas-knowledge-patch"
+    ],
+    "geodesy wgs84": [
+      "geodesy-wgs84-knowledge-patch"
+    ],
+    "geodesy wgs84 knowledge patch": [
+      "geodesy-wgs84-knowledge-patch"
+    ],
+    "geojson": [
+      "geojson-ogc-knowledge-patch"
+    ],
+    "geojson ogc": [
+      "geojson-ogc-knowledge-patch"
+    ],
+    "geojson ogc json fg": [
+      "geojson-ogc-knowledge-patch"
+    ],
+    "geojson ogc knowledge patch": [
+      "geojson-ogc-knowledge-patch"
+    ],
+    "geopandas": [
+      "geopandas-knowledge-patch"
+    ],
+    "geopandas knowledge patch": [
+      "geopandas-knowledge-patch"
+    ],
+    "geospatial data abstraction library": [
+      "gdal-knowledge-patch"
+    ],
+    "gha": [
+      "github-actions-knowledge-patch"
+    ],
+    "github actions": [
+      "github-actions-knowledge-patch"
+    ],
+    "github actions knowledge patch": [
+      "github-actions-knowledge-patch"
+    ],
+    "github workflows": [
+      "github-actions-knowledge-patch"
+    ],
+    "gitlab ci": [
+      "gitlab-ci-knowledge-patch"
+    ],
+    "gitlab ci cd": [
+      "gitlab-ci-knowledge-patch"
+    ],
+    "gitlab ci knowledge patch": [
+      "gitlab-ci-knowledge-patch"
+    ],
+    "gitlab pipelines": [
+      "gitlab-ci-knowledge-patch"
+    ],
+    "gleam": [
+      "gleam-knowledge-patch"
+    ],
+    "gleam knowledge patch": [
+      "gleam-knowledge-patch"
+    ],
+    "gleam lang": [
+      "gleam-knowledge-patch"
+    ],
+    "global navigation satellite system": [
+      "gnss-navigation-knowledge-patch"
+    ],
+    "gnss": [
+      "gnss-navigation-knowledge-patch"
+    ],
+    "gnss navigation": [
+      "gnss-navigation-knowledge-patch"
+    ],
+    "gnss navigation knowledge patch": [
+      "gnss-navigation-knowledge-patch"
+    ],
+    "go": [
+      "go-knowledge-patch"
+    ],
+    "go knowledge patch": [
+      "go-knowledge-patch"
+    ],
+    "go lang": [
+      "go-knowledge-patch"
+    ],
+    "golang": [
+      "go-knowledge-patch"
+    ],
+    "google ai gemini": [
+      "google-gemini-api-knowledge-patch"
+    ],
+    "google cloud": [
+      "gcp-knowledge-patch"
+    ],
+    "google cloud platform": [
+      "gcp-knowledge-patch"
+    ],
+    "google gemini api": [
+      "google-gemini-api-knowledge-patch"
+    ],
+    "google gemini api knowledge patch": [
+      "google-gemini-api-knowledge-patch"
+    ],
+    "google pay": [
+      "google-pay-knowledge-patch"
+    ],
+    "google pay knowledge patch": [
+      "google-pay-knowledge-patch"
+    ],
+    "googlepay": [
+      "google-pay-knowledge-patch"
+    ],
+    "gpay": [
+      "google-pay-knowledge-patch"
+    ],
+    "gpsctl": [
+      "gpsd-knowledge-patch"
+    ],
+    "gpsd": [
+      "gpsd-knowledge-patch"
+    ],
+    "gpsd knowledge patch": [
+      "gpsd-knowledge-patch"
+    ],
+    "gradle": [
+      "gradle-knowledge-patch"
+    ],
+    "gradle build": [
+      "gradle-knowledge-patch"
+    ],
+    "gradle knowledge patch": [
+      "gradle-knowledge-patch"
+    ],
+    "grafana": [
+      "grafana-knowledge-patch"
+    ],
+    "grafana dashboards": [
+      "grafana-knowledge-patch"
+    ],
+    "grafana k6": [
+      "k6-knowledge-patch"
+    ],
+    "grafana knowledge patch": [
+      "grafana-knowledge-patch"
+    ],
+    "grafana loki": [
+      "grafana-loki-knowledge-patch"
+    ],
+    "grafana loki knowledge patch": [
+      "grafana-loki-knowledge-patch"
+    ],
+    "graphql": [
+      "graphql-knowledge-patch"
+    ],
+    "graphql knowledge patch": [
+      "graphql-knowledge-patch"
+    ],
+    "graphql over http": [
+      "graphql-knowledge-patch"
+    ],
+    "graphql spec": [
+      "graphql-knowledge-patch"
+    ],
+    "grpc": [
+      "grpc-knowledge-patch"
+    ],
+    "grpc core": [
+      "grpc-knowledge-patch"
+    ],
+    "grpc go": [
+      "grpc-knowledge-patch"
+    ],
+    "grpc java": [
+      "grpc-knowledge-patch"
+    ],
+    "grpc knowledge patch": [
+      "grpc-knowledge-patch"
+    ],
+    "gutenberg": [
+      "wordpress-knowledge-patch"
+    ],
+    "gz sim": [
+      "gazebo-sim-knowledge-patch"
+    ],
+    "h3": [
+      "h3-geospatial-knowledge-patch"
+    ],
+    "h3 geospatial": [
+      "h3-geospatial-knowledge-patch"
+    ],
+    "h3 geospatial knowledge patch": [
+      "h3-geospatial-knowledge-patch"
+    ],
+    "ha core": [
+      "home-assistant-knowledge-patch"
+    ],
+    "ha proxy": [
+      "haproxy-knowledge-patch"
+    ],
+    "haproxy": [
+      "haproxy-knowledge-patch"
+    ],
+    "haproxy knowledge patch": [
+      "haproxy-knowledge-patch"
+    ],
+    "hashicorp consul": [
+      "consul-knowledge-patch"
+    ],
+    "hashicorp nomad": [
+      "nomad-knowledge-patch"
+    ],
+    "hashicorp vault": [
+      "hashicorp-vault-knowledge-patch"
+    ],
+    "hashicorp vault knowledge patch": [
+      "hashicorp-vault-knowledge-patch"
+    ],
+    "hass": [
+      "home-assistant-knowledge-patch"
+    ],
+    "helm": [
+      "helm-knowledge-patch"
+    ],
+    "helm charts": [
+      "helm-knowledge-patch"
+    ],
+    "helm knowledge patch": [
+      "helm-knowledge-patch"
+    ],
+    "helmfile": [
+      "helm-knowledge-patch"
+    ],
+    "hf hub": [
+      "huggingface-hub-knowledge-patch"
+    ],
+    "hf transformers": [
+      "transformers-knowledge-patch"
+    ],
+    "home assistant": [
+      "home-assistant-knowledge-patch"
+    ],
+    "home assistant knowledge patch": [
+      "home-assistant-knowledge-patch"
+    ],
+    "homeassistant": [
+      "home-assistant-knowledge-patch"
+    ],
+    "hono": [
+      "hono-knowledge-patch"
+    ],
+    "hono js": [
+      "hono-knowledge-patch"
+    ],
+    "hono knowledge patch": [
+      "hono-knowledge-patch"
+    ],
+    "honojs": [
+      "hono-knowledge-patch"
+    ],
+    "htmx": [
+      "htmx-knowledge-patch"
+    ],
+    "htmx knowledge patch": [
+      "htmx-knowledge-patch"
+    ],
+    "htmx org": [
+      "htmx-knowledge-patch"
+    ],
+    "hugging face": [
+      "huggingface-hub-knowledge-patch"
+    ],
+    "hugging face hub": [
+      "huggingface-hub-knowledge-patch"
+    ],
+    "hugging face transformers": [
+      "transformers-knowledge-patch"
+    ],
+    "huggingface": [
+      "huggingface-hub-knowledge-patch"
+    ],
+    "huggingface hub": [
+      "huggingface-hub-knowledge-patch"
+    ],
+    "huggingface hub knowledge patch": [
+      "huggingface-hub-knowledge-patch"
+    ],
+    "iceberg": [
+      "apache-iceberg-knowledge-patch"
+    ],
+    "iceberg table format": [
+      "apache-iceberg-knowledge-patch"
+    ],
+    "innodb": [
+      "mysql-knowledge-patch"
+    ],
+    "ios": [
+      "ios-sdk-knowledge-patch"
+    ],
+    "ios sdk": [
+      "ios-sdk-knowledge-patch"
+    ],
+    "ios sdk knowledge patch": [
+      "ios-sdk-knowledge-patch"
+    ],
+    "iphone sdk": [
+      "ios-sdk-knowledge-patch"
+    ],
+    "isaac ros": [
+      "nvidia-isaac-ros-knowledge-patch"
+    ],
+    "isaac sim": [
+      "nvidia-isaac-sim-knowledge-patch"
+    ],
+    "istio": [
+      "istio-knowledge-patch"
+    ],
+    "istio knowledge patch": [
+      "istio-knowledge-patch"
+    ],
+    "istio service mesh": [
+      "istio-knowledge-patch"
+    ],
+    "jaeger": [
+      "jaeger-knowledge-patch"
+    ],
+    "jaeger knowledge patch": [
+      "jaeger-knowledge-patch"
+    ],
+    "jaeger tracing": [
+      "jaeger-knowledge-patch"
+    ],
+    "java": [
+      "java-knowledge-patch"
+    ],
+    "java knowledge patch": [
+      "java-knowledge-patch"
+    ],
+    "java se": [
+      "java-knowledge-patch"
+    ],
+    "jdk": [
+      "java-knowledge-patch"
+    ],
+    "jest": [
+      "jest-knowledge-patch"
+    ],
+    "jest knowledge patch": [
+      "jest-knowledge-patch"
+    ],
+    "jest test": [
+      "jest-knowledge-patch"
+    ],
+    "jestjs": [
+      "jest-knowledge-patch"
+    ],
+    "jetpack compose": [
+      "jetpack-compose-knowledge-patch"
+    ],
+    "jetpack compose knowledge patch": [
+      "jetpack-compose-knowledge-patch"
+    ],
+    "journald": [
+      "systemd-knowledge-patch"
+    ],
+    "json fg": [
+      "geojson-ogc-knowledge-patch"
+    ],
+    "k6": [
+      "k6-knowledge-patch"
+    ],
+    "k6 knowledge patch": [
+      "k6-knowledge-patch"
+    ],
+    "k8s": [
+      "kubernetes-knowledge-patch"
+    ],
+    "k8s gateway api": [
+      "kubernetes-gateway-api-knowledge-patch"
+    ],
+    "kafka": [
+      "apache-kafka-knowledge-patch"
+    ],
+    "keycloak": [
+      "keycloak-knowledge-patch"
+    ],
+    "keycloak iam": [
+      "keycloak-knowledge-patch"
+    ],
+    "keycloak knowledge patch": [
+      "keycloak-knowledge-patch"
+    ],
+    "keyless signing": [
+      "sigstore-cosign-knowledge-patch"
+    ],
+    "kilted": [
+      "ros2-knowledge-patch"
+    ],
+    "kmp": [
+      "kotlin-knowledge-patch"
+    ],
+    "kotlin": [
+      "kotlin-knowledge-patch"
+    ],
+    "kotlin knowledge patch": [
+      "kotlin-knowledge-patch"
+    ],
+    "kt": [
+      "kotlin-knowledge-patch"
+    ],
+    "kube": [
+      "kubernetes-knowledge-patch"
+    ],
+    "kuberay": [
+      "ray-knowledge-patch"
+    ],
+    "kubernetes": [
+      "kubernetes-knowledge-patch"
+    ],
+    "kubernetes gateway api": [
+      "kubernetes-gateway-api-knowledge-patch"
+    ],
+    "kubernetes gateway api knowledge patch": [
+      "kubernetes-gateway-api-knowledge-patch"
+    ],
+    "kubernetes knowledge patch": [
+      "kubernetes-knowledge-patch"
+    ],
+    "kustomize": [
+      "kustomize-knowledge-patch"
+    ],
+    "kustomize knowledge patch": [
+      "kustomize-knowledge-patch"
+    ],
+    "kyverno": [
+      "kyverno-knowledge-patch"
+    ],
+    "kyverno knowledge patch": [
+      "kyverno-knowledge-patch"
+    ],
+    "kyverno policy": [
+      "kyverno-knowledge-patch"
+    ],
+    "lang chain": [
+      "langchain-knowledge-patch"
+    ],
+    "lang graph": [
+      "langgraph-knowledge-patch"
+    ],
+    "langchain": [
+      "langchain-knowledge-patch"
+    ],
+    "langchain knowledge patch": [
+      "langchain-knowledge-patch"
+    ],
+    "langgraph": [
+      "langchain-knowledge-patch",
+      "langgraph-knowledge-patch"
+    ],
+    "langgraph knowledge patch": [
+      "langgraph-knowledge-patch"
+    ],
+    "langgraph platform": [
+      "langgraph-knowledge-patch"
+    ],
+    "laravel": [
+      "laravel-knowledge-patch"
+    ],
+    "laravel framework": [
+      "laravel-knowledge-patch"
+    ],
+    "laravel knowledge patch": [
+      "laravel-knowledge-patch"
+    ],
+    "lavaan": [
+      "lavaan-cfa-knowledge-patch"
+    ],
+    "lavaan cfa": [
+      "lavaan-cfa-knowledge-patch"
+    ],
+    "lavaan cfa knowledge patch": [
+      "lavaan-cfa-knowledge-patch"
+    ],
+    "leptos": [
+      "leptos-knowledge-patch"
+    ],
+    "leptos knowledge patch": [
+      "leptos-knowledge-patch"
+    ],
+    "leptos rs": [
+      "leptos-knowledge-patch"
+    ],
+    "libgps": [
+      "gpsd-knowledge-patch"
+    ],
+    "libpod": [
+      "podman-knowledge-patch"
+    ],
+    "lit": [
+      "lit-knowledge-patch"
+    ],
+    "lit element": [
+      "lit-knowledge-patch"
+    ],
+    "lit html": [
+      "lit-knowledge-patch"
+    ],
+    "lit knowledge patch": [
+      "lit-knowledge-patch"
+    ],
+    "lite llm": [
+      "litellm-knowledge-patch"
+    ],
+    "litelement": [
+      "lit-knowledge-patch"
+    ],
+    "litellm": [
+      "litellm-knowledge-patch"
+    ],
+    "litellm knowledge patch": [
+      "litellm-knowledge-patch"
+    ],
+    "litellm proxy": [
+      "litellm-knowledge-patch"
+    ],
+    "llama index": [
+      "llamaindex-knowledge-patch"
+    ],
+    "llamaindex": [
+      "llamaindex-knowledge-patch"
+    ],
+    "llamaindex knowledge patch": [
+      "llamaindex-knowledge-patch"
+    ],
+    "loki": [
+      "grafana-loki-knowledge-patch"
+    ],
+    "loki logging": [
+      "grafana-loki-knowledge-patch"
+    ],
+    "magento": [
+      "magento-adobe-commerce-knowledge-patch"
+    ],
+    "magento 2": [
+      "magento-adobe-commerce-knowledge-patch"
+    ],
+    "magento adobe commerce": [
+      "magento-adobe-commerce-knowledge-patch"
+    ],
+    "magento adobe commerce knowledge patch": [
+      "magento-adobe-commerce-knowledge-patch"
+    ],
+    "magento open source": [
+      "magento-adobe-commerce-knowledge-patch"
+    ],
+    "maplibre": [
+      "maplibre-gl-js-knowledge-patch"
+    ],
+    "maplibre android": [
+      "maplibre-native-knowledge-patch"
+    ],
+    "maplibre gl": [
+      "maplibre-gl-js-knowledge-patch"
+    ],
+    "maplibre gl js": [
+      "maplibre-gl-js-knowledge-patch"
+    ],
+    "maplibre gl js knowledge patch": [
+      "maplibre-gl-js-knowledge-patch"
+    ],
+    "maplibre ios": [
+      "maplibre-native-knowledge-patch"
+    ],
+    "maplibre js": [
+      "maplibre-gl-js-knowledge-patch"
+    ],
+    "maplibre native": [
+      "maplibre-native-knowledge-patch"
+    ],
+    "maplibre native knowledge patch": [
+      "maplibre-native-knowledge-patch"
+    ],
+    "maplibre node": [
+      "maplibre-native-knowledge-patch"
+    ],
+    "maplibre qt": [
+      "maplibre-native-knowledge-patch"
+    ],
+    "material 3": [
+      "jetpack-compose-knowledge-patch"
+    ],
+    "matkahuolto": [
+      "posti-matkahuolto-knowledge-patch"
+    ],
+    "matkahuolto shipping": [
+      "posti-matkahuolto-knowledge-patch"
+    ],
+    "matter": [
+      "matter-iot-knowledge-patch"
+    ],
+    "matter iot": [
+      "matter-iot-knowledge-patch"
+    ],
+    "matter iot knowledge patch": [
+      "matter-iot-knowledge-patch"
+    ],
+    "matter protocol": [
+      "matter-iot-knowledge-patch"
+    ],
+    "mcp": [
+      "model-context-protocol-knowledge-patch"
+    ],
+    "medusa": [
+      "medusa-knowledge-patch"
+    ],
+    "medusa commerce": [
+      "medusa-knowledge-patch"
+    ],
+    "medusa knowledge patch": [
+      "medusa-knowledge-patch"
+    ],
+    "medusajs": [
+      "medusa-knowledge-patch"
+    ],
+    "mercur": [
+      "mercur-knowledge-patch"
+    ],
+    "mercur knowledge patch": [
+      "mercur-knowledge-patch"
+    ],
+    "mercur marketplace": [
+      "mercur-knowledge-patch"
+    ],
+    "mercurjs": [
+      "mercur-knowledge-patch"
+    ],
+    "microsoft azure": [
+      "azure-knowledge-patch"
+    ],
+    "microsoft cloud": [
+      "azure-knowledge-patch"
+    ],
+    "mix": [
+      "elixir-knowledge-patch"
+    ],
+    "moby": [
+      "docker-knowledge-patch"
+    ],
+    "model context protocol": [
+      "model-context-protocol-knowledge-patch"
+    ],
+    "model context protocol knowledge patch": [
+      "model-context-protocol-knowledge-patch"
+    ],
+    "model context protocol mcp": [
+      "model-context-protocol-knowledge-patch"
+    ],
+    "mollie": [
+      "mollie-knowledge-patch"
+    ],
+    "mollie api": [
+      "mollie-knowledge-patch"
+    ],
+    "mollie knowledge patch": [
+      "mollie-knowledge-patch"
+    ],
+    "mollie payments": [
+      "mollie-knowledge-patch"
+    ],
+    "mongo": [
+      "mongodb-knowledge-patch"
+    ],
+    "mongod": [
+      "mongodb-knowledge-patch"
+    ],
+    "mongodb": [
+      "mongodb-knowledge-patch"
+    ],
+    "mongodb knowledge patch": [
+      "mongodb-knowledge-patch"
+    ],
+    "mongosh": [
+      "mongodb-knowledge-patch"
+    ],
+    "mosquitto": [
+      "mqtt-knowledge-patch"
+    ],
+    "moveit": [
+      "moveit2-knowledge-patch"
+    ],
+    "moveit 2": [
+      "moveit2-knowledge-patch"
+    ],
+    "moveit2": [
+      "moveit2-knowledge-patch"
+    ],
+    "moveit2 knowledge patch": [
+      "moveit2-knowledge-patch"
+    ],
+    "mqtt": [
+      "mqtt-knowledge-patch"
+    ],
+    "mqtt knowledge patch": [
+      "mqtt-knowledge-patch"
+    ],
+    "mqtt sn": [
+      "mqtt-knowledge-patch"
+    ],
+    "mri ruby": [
+      "ruby-knowledge-patch"
+    ],
+    "mydhl api": [
+      "dhl-shipping-knowledge-patch"
+    ],
+    "mysql": [
+      "mysql-knowledge-patch"
+    ],
+    "mysql knowledge patch": [
+      "mysql-knowledge-patch"
+    ],
+    "mysql server": [
+      "mysql-knowledge-patch"
+    ],
+    "mysqld": [
+      "mysql-knowledge-patch"
+    ],
+    "nats": [
+      "nats-knowledge-patch"
+    ],
+    "nats io": [
+      "nats-knowledge-patch"
+    ],
+    "nats knowledge patch": [
+      "nats-knowledge-patch"
+    ],
+    "nats server": [
+      "nats-knowledge-patch"
+    ],
+    "nav2": [
+      "ros2-navigation-nav2-knowledge-patch"
+    ],
+    "navigation2": [
+      "ros2-navigation-nav2-knowledge-patch"
+    ],
+    "neo 4j": [
+      "neo4j-knowledge-patch"
+    ],
+    "neo4j": [
+      "neo4j-knowledge-patch"
+    ],
+    "neo4j knowledge patch": [
+      "neo4j-knowledge-patch"
+    ],
+    "nest": [
+      "nestjs-knowledge-patch"
+    ],
+    "nest js": [
+      "nestjs-knowledge-patch"
+    ],
+    "nestjs": [
+      "nestjs-knowledge-patch"
+    ],
+    "nestjs knowledge patch": [
+      "nestjs-knowledge-patch"
+    ],
+    "net": [
+      "dotnet-csharp-knowledge-patch"
+    ],
+    "net and c": [
+      "dotnet-csharp-knowledge-patch"
+    ],
+    "netfilter tables": [
+      "nftables-knowledge-patch"
+    ],
+    "next": [
+      "nextjs-knowledge-patch"
+    ],
+    "next auth": [
+      "authjs-knowledge-patch"
+    ],
+    "next js": [
+      "nextjs-knowledge-patch"
+    ],
+    "nextauth": [
+      "authjs-knowledge-patch"
+    ],
+    "nextjs": [
+      "nextjs-knowledge-patch"
+    ],
+    "nextjs knowledge patch": [
+      "nextjs-knowledge-patch"
+    ],
+    "nft": [
+      "nftables-knowledge-patch"
+    ],
+    "nftables": [
+      "nftables-knowledge-patch"
+    ],
+    "nftables knowledge patch": [
+      "nftables-knowledge-patch"
+    ],
+    "ng": [
+      "angular-knowledge-patch"
+    ],
+    "ng cli": [
+      "angular-knowledge-patch"
+    ],
+    "nginx": [
+      "nginx-knowledge-patch"
+    ],
+    "nginx knowledge patch": [
+      "nginx-knowledge-patch"
+    ],
+    "nix": [
+      "nix-knowledge-patch"
+    ],
+    "nix flakes": [
+      "nix-knowledge-patch"
+    ],
+    "nix knowledge patch": [
+      "nix-knowledge-patch"
+    ],
+    "nix package manager": [
+      "nix-knowledge-patch"
+    ],
+    "nixos": [
+      "nix-knowledge-patch"
+    ],
+    "nmea": [
+      "nmea0183-knowledge-patch"
+    ],
+    "nmea 0183": [
+      "nmea0183-knowledge-patch"
+    ],
+    "nmea0183": [
+      "nmea0183-knowledge-patch"
+    ],
+    "nmea0183 knowledge patch": [
+      "nmea0183-knowledge-patch"
+    ],
+    "node": [
+      "nodejs-knowledge-patch"
+    ],
+    "node js": [
+      "nodejs-knowledge-patch"
+    ],
+    "nodejs": [
+      "nodejs-knowledge-patch"
+    ],
+    "nodejs knowledge patch": [
+      "nodejs-knowledge-patch"
+    ],
+    "nomad": [
+      "nomad-knowledge-patch"
+    ],
+    "nomad knowledge patch": [
+      "nomad-knowledge-patch"
+    ],
+    "ntrip": [
+      "ntrip-rtklib-knowledge-patch"
+    ],
+    "ntrip rtklib": [
+      "ntrip-rtklib-knowledge-patch"
+    ],
+    "ntrip rtklib knowledge patch": [
+      "ntrip-rtklib-knowledge-patch"
+    ],
+    "nuxt": [
+      "nuxt-knowledge-patch"
+    ],
+    "nuxt js": [
+      "nuxt-knowledge-patch"
+    ],
+    "nuxt knowledge patch": [
+      "nuxt-knowledge-patch"
+    ],
+    "nuxtjs": [
+      "nuxt-knowledge-patch"
+    ],
+    "nvidia isaac ros": [
+      "nvidia-isaac-ros-knowledge-patch"
+    ],
+    "nvidia isaac ros knowledge patch": [
+      "nvidia-isaac-ros-knowledge-patch"
+    ],
+    "nvidia isaac sim": [
+      "nvidia-isaac-sim-knowledge-patch"
+    ],
+    "nvidia isaac sim knowledge patch": [
+      "nvidia-isaac-sim-knowledge-patch"
+    ],
+    "oas": [
+      "openapi-knowledge-patch"
+    ],
+    "oauth 2 0": [
+      "oauth2-oidc-knowledge-patch"
+    ],
+    "oauth2": [
+      "oauth2-oidc-knowledge-patch"
+    ],
+    "oauth2 oidc": [
+      "oauth2-oidc-knowledge-patch"
+    ],
+    "oauth2 oidc knowledge patch": [
+      "oauth2-oidc-knowledge-patch"
+    ],
+    "ogc json fg": [
+      "geojson-ogc-knowledge-patch"
+    ],
+    "oidc": [
+      "oauth2-oidc-knowledge-patch"
+    ],
+    "ollama": [
+      "ollama-knowledge-patch"
+    ],
+    "ollama knowledge patch": [
+      "ollama-knowledge-patch"
+    ],
+    "ollama server": [
+      "ollama-knowledge-patch"
+    ],
+    "omniverse isaac sim": [
+      "nvidia-isaac-sim-knowledge-patch"
+    ],
+    "opa": [
+      "opa-knowledge-patch"
+    ],
+    "opa knowledge patch": [
+      "opa-knowledge-patch"
+    ],
+    "open api": [
+      "openapi-knowledge-patch"
+    ],
+    "open policy agent": [
+      "opa-knowledge-patch"
+    ],
+    "open policy agent opa": [
+      "opa-knowledge-patch"
+    ],
+    "open search": [
+      "opensearch-knowledge-patch"
+    ],
+    "open telemetry": [
+      "opentelemetry-knowledge-patch"
+    ],
+    "open tofu": [
+      "opentofu-knowledge-patch"
+    ],
+    "openai": [
+      "openai-api-knowledge-patch"
+    ],
+    "openai api": [
+      "openai-api-knowledge-patch"
+    ],
+    "openai api knowledge patch": [
+      "openai-api-knowledge-patch"
+    ],
+    "openai codex": [
+      "codex-knowledge-patch"
+    ],
+    "openai platform": [
+      "openai-api-knowledge-patch"
+    ],
+    "openai responses api": [
+      "openai-api-knowledge-patch"
+    ],
+    "openapi": [
+      "openapi-knowledge-patch"
+    ],
+    "openapi knowledge patch": [
+      "openapi-knowledge-patch"
+    ],
+    "openid connect": [
+      "oauth2-oidc-knowledge-patch"
+    ],
+    "opensearch": [
+      "opensearch-knowledge-patch"
+    ],
+    "opensearch knowledge patch": [
+      "opensearch-knowledge-patch"
+    ],
+    "openssh": [
+      "openssh-knowledge-patch"
+    ],
+    "openssh knowledge patch": [
+      "openssh-knowledge-patch"
+    ],
+    "openssl": [
+      "openssl-tls-knowledge-patch"
+    ],
+    "openssl tls": [
+      "openssl-tls-knowledge-patch"
+    ],
+    "openssl tls knowledge patch": [
+      "openssl-tls-knowledge-patch"
+    ],
+    "opensuse": [
+      "suse-knowledge-patch"
+    ],
+    "opentelemetry": [
+      "opentelemetry-knowledge-patch"
+    ],
+    "opentelemetry knowledge patch": [
+      "opentelemetry-knowledge-patch"
+    ],
+    "opentofu": [
+      "opentofu-knowledge-patch",
+      "terraform-knowledge-patch"
+    ],
+    "opentofu knowledge patch": [
+      "opentofu-knowledge-patch"
+    ],
+    "otel": [
+      "opentelemetry-knowledge-patch"
+    ],
+    "otel collector": [
+      "opentelemetry-knowledge-patch"
+    ],
+    "otp": [
+      "erlang-otp-knowledge-patch"
+    ],
+    "paddle": [
+      "paddle-knowledge-patch"
+    ],
+    "paddle api": [
+      "paddle-knowledge-patch"
+    ],
+    "paddle billing": [
+      "paddle-knowledge-patch"
+    ],
+    "paddle knowledge patch": [
+      "paddle-knowledge-patch"
+    ],
+    "passkeys": [
+      "webauthn-passkeys-knowledge-patch"
+    ],
+    "paypal": [
+      "paypal-knowledge-patch"
+    ],
+    "paypal api": [
+      "paypal-knowledge-patch"
+    ],
+    "paypal checkout": [
+      "paypal-knowledge-patch"
+    ],
+    "paypal knowledge patch": [
+      "paypal-knowledge-patch"
+    ],
+    "pgsql": [
+      "postgresql-knowledge-patch"
+    ],
+    "pgvector": [
+      "pgvector-knowledge-patch"
+    ],
+    "pgvector knowledge patch": [
+      "pgvector-knowledge-patch"
+    ],
+    "phoenix": [
+      "phoenix-knowledge-patch"
+    ],
+    "phoenix framework": [
+      "phoenix-knowledge-patch"
+    ],
+    "phoenix knowledge patch": [
+      "phoenix-knowledge-patch"
+    ],
+    "phoenix liveview": [
+      "phoenix-knowledge-patch"
+    ],
+    "php": [
+      "php-knowledge-patch"
+    ],
+    "php knowledge patch": [
+      "php-knowledge-patch"
+    ],
+    "php language": [
+      "php-knowledge-patch"
+    ],
+    "playwright": [
+      "playwright-knowledge-patch"
+    ],
+    "playwright knowledge patch": [
+      "playwright-knowledge-patch"
+    ],
+    "playwright test": [
+      "playwright-knowledge-patch"
+    ],
+    "pnpm": [
+      "pnpm-knowledge-patch"
+    ],
+    "pnpm knowledge patch": [
+      "pnpm-knowledge-patch"
+    ],
+    "pnpm package manager": [
+      "pnpm-knowledge-patch"
+    ],
+    "podman": [
+      "podman-knowledge-patch"
+    ],
+    "podman compose": [
+      "podman-knowledge-patch"
+    ],
+    "podman knowledge patch": [
+      "podman-knowledge-patch"
+    ],
+    "polar": [
+      "polar-knowledge-patch"
+    ],
+    "polar billing": [
+      "polar-knowledge-patch"
+    ],
+    "polar knowledge patch": [
+      "polar-knowledge-patch"
+    ],
+    "polar sh": [
+      "polar-knowledge-patch"
+    ],
+    "polars": [
+      "polars-knowledge-patch"
+    ],
+    "polars knowledge patch": [
+      "polars-knowledge-patch"
+    ],
+    "postgis": [
+      "postgis-knowledge-patch"
+    ],
+    "postgis knowledge patch": [
+      "postgis-knowledge-patch"
+    ],
+    "postgres": [
+      "postgresql-knowledge-patch"
+    ],
+    "postgres gis": [
+      "postgis-knowledge-patch"
+    ],
+    "postgres vector": [
+      "pgvector-knowledge-patch"
+    ],
+    "postgresql": [
+      "postgresql-knowledge-patch"
+    ],
+    "postgresql knowledge patch": [
+      "postgresql-knowledge-patch"
+    ],
+    "posti": [
+      "posti-matkahuolto-knowledge-patch"
+    ],
+    "posti matkahuolto": [
+      "posti-matkahuolto-knowledge-patch"
+    ],
+    "posti matkahuolto knowledge patch": [
+      "posti-matkahuolto-knowledge-patch"
+    ],
+    "posti shipping": [
+      "posti-matkahuolto-knowledge-patch"
+    ],
+    "presta shop": [
+      "prestashop-knowledge-patch"
+    ],
+    "prestashop": [
+      "prestashop-knowledge-patch"
+    ],
+    "prestashop api": [
+      "prestashop-knowledge-patch"
+    ],
+    "prestashop knowledge patch": [
+      "prestashop-knowledge-patch"
+    ],
+    "presto sql successor": [
+      "trino-knowledge-patch"
+    ],
+    "prisma": [
+      "prisma-knowledge-patch"
+    ],
+    "prisma knowledge patch": [
+      "prisma-knowledge-patch"
+    ],
+    "prisma orm": [
+      "prisma-knowledge-patch"
+    ],
+    "progressive web apps": [
+      "service-workers-pwa-knowledge-patch"
+    ],
+    "proj": [
+      "proj-knowledge-patch"
+    ],
+    "proj 4": [
+      "proj-knowledge-patch"
+    ],
+    "proj knowledge patch": [
+      "proj-knowledge-patch"
+    ],
+    "proj library": [
+      "proj-knowledge-patch"
+    ],
+    "project chip": [
+      "matter-iot-knowledge-patch"
+    ],
+    "prometheus": [
+      "prometheus-knowledge-patch"
+    ],
+    "prometheus knowledge patch": [
+      "prometheus-knowledge-patch"
+    ],
+    "prometheus monitoring": [
+      "prometheus-knowledge-patch"
+    ],
+    "proto": [
+      "protobuf-knowledge-patch"
+    ],
+    "protobuf": [
+      "protobuf-knowledge-patch"
+    ],
+    "protobuf knowledge patch": [
+      "protobuf-knowledge-patch"
+    ],
+    "protocol buffers": [
+      "protobuf-knowledge-patch"
+    ],
+    "psql": [
+      "postgresql-knowledge-patch"
+    ],
+    "pulumi": [
+      "pulumi-knowledge-patch"
+    ],
+    "pulumi iac": [
+      "pulumi-knowledge-patch"
+    ],
+    "pulumi knowledge patch": [
+      "pulumi-knowledge-patch"
+    ],
+    "pw": [
+      "playwright-knowledge-patch"
+    ],
+    "pwa": [
+      "service-workers-pwa-knowledge-patch"
+    ],
+    "py": [
+      "python-knowledge-patch"
+    ],
+    "py test": [
+      "pytest-knowledge-patch"
+    ],
+    "py torch": [
+      "pytorch-knowledge-patch"
+    ],
+    "pyspark": [
+      "apache-spark-knowledge-patch"
+    ],
+    "pytest": [
+      "pytest-knowledge-patch"
+    ],
+    "pytest knowledge patch": [
+      "pytest-knowledge-patch"
+    ],
+    "python": [
+      "python-knowledge-patch"
+    ],
+    "python knowledge patch": [
+      "python-knowledge-patch"
+    ],
+    "python polars": [
+      "polars-knowledge-patch"
+    ],
+    "python pytest": [
+      "pytest-knowledge-patch"
+    ],
+    "pytorch": [
+      "pytorch-knowledge-patch"
+    ],
+    "pytorch knowledge patch": [
+      "pytorch-knowledge-patch"
+    ],
+    "qdrant": [
+      "qdrant-knowledge-patch"
+    ],
+    "qdrant knowledge patch": [
+      "qdrant-knowledge-patch"
+    ],
+    "qdrant vector db": [
+      "qdrant-knowledge-patch"
+    ],
+    "qgis": [
+      "qgis-knowledge-patch"
+    ],
+    "qgis knowledge patch": [
+      "qgis-knowledge-patch"
+    ],
+    "quantum gis": [
+      "qgis-knowledge-patch"
+    ],
+    "query core": [
+      "tanstack-query-knowledge-patch"
+    ],
+    "qwik": [
+      "qwik-knowledge-patch"
+    ],
+    "qwik framework": [
+      "qwik-knowledge-patch"
+    ],
+    "qwik js": [
+      "qwik-knowledge-patch"
+    ],
+    "qwik knowledge patch": [
+      "qwik-knowledge-patch"
+    ],
+    "r cran": [
+      "r-cran-knowledge-patch"
+    ],
+    "r cran knowledge patch": [
+      "r-cran-knowledge-patch"
+    ],
+    "r language": [
+      "r-cran-knowledge-patch"
+    ],
+    "r packages": [
+      "r-cran-knowledge-patch"
+    ],
+    "r programming": [
+      "r-cran-knowledge-patch"
+    ],
+    "rabbit mq": [
+      "rabbitmq-knowledge-patch"
+    ],
+    "rabbitmq": [
+      "rabbitmq-knowledge-patch"
+    ],
+    "rabbitmq knowledge patch": [
+      "rabbitmq-knowledge-patch"
+    ],
+    "rails": [
+      "rails-knowledge-patch"
+    ],
+    "rails knowledge patch": [
+      "rails-knowledge-patch"
+    ],
+    "ratatui": [
+      "ratatui-knowledge-patch"
+    ],
+    "ratatui knowledge patch": [
+      "ratatui-knowledge-patch"
+    ],
+    "ray": [
+      "ray-knowledge-patch"
+    ],
+    "ray ai": [
+      "ray-knowledge-patch"
+    ],
+    "ray data": [
+      "ray-knowledge-patch"
+    ],
+    "ray knowledge patch": [
+      "ray-knowledge-patch"
+    ],
+    "ray serve": [
+      "ray-knowledge-patch"
+    ],
+    "react": [
+      "react-knowledge-patch"
+    ],
+    "react js": [
+      "react-knowledge-patch"
+    ],
+    "react knowledge patch": [
+      "react-knowledge-patch"
+    ],
+    "react native": [
+      "react-native-knowledge-patch"
+    ],
+    "react native cli": [
+      "react-native-knowledge-patch"
+    ],
+    "react native knowledge patch": [
+      "react-native-knowledge-patch"
+    ],
+    "react query": [
+      "tanstack-query-knowledge-patch"
+    ],
+    "react router": [
+      "react-router-knowledge-patch"
+    ],
+    "react router by tanstack": [
+      "tanstack-router-knowledge-patch"
+    ],
+    "react router knowledge patch": [
+      "react-router-knowledge-patch"
+    ],
+    "reactjs": [
+      "react-knowledge-patch"
+    ],
+    "red hat enterprise linux": [
+      "rhel-knowledge-patch"
+    ],
+    "redhat": [
+      "rhel-knowledge-patch"
+    ],
+    "redis": [
+      "redis-knowledge-patch"
+    ],
+    "redis cli": [
+      "redis-knowledge-patch"
+    ],
+    "redis knowledge patch": [
+      "redis-knowledge-patch"
+    ],
+    "redis open source": [
+      "redis-knowledge-patch"
+    ],
+    "redis server": [
+      "redis-knowledge-patch"
+    ],
+    "remix": [
+      "react-router-knowledge-patch"
+    ],
+    "rhel": [
+      "rhel-knowledge-patch"
+    ],
+    "rhel knowledge patch": [
+      "rhel-knowledge-patch"
+    ],
+    "rn": [
+      "react-native-knowledge-patch"
+    ],
+    "robot operating system 2": [
+      "ros2-knowledge-patch"
+    ],
+    "ror": [
+      "rails-knowledge-patch"
+    ],
+    "ros 2": [
+      "ros2-knowledge-patch"
+    ],
+    "ros 2 navigation": [
+      "ros2-navigation-nav2-knowledge-patch"
+    ],
+    "ros2": [
+      "ros2-knowledge-patch"
+    ],
+    "ros2 knowledge patch": [
+      "ros2-knowledge-patch"
+    ],
+    "ros2 navigation nav2": [
+      "ros2-navigation-nav2-knowledge-patch"
+    ],
+    "ros2 navigation nav2 knowledge patch": [
+      "ros2-navigation-nav2-knowledge-patch"
+    ],
+    "rr7": [
+      "react-router-knowledge-patch"
+    ],
+    "rstats": [
+      "r-cran-knowledge-patch"
+    ],
+    "rtcm": [
+      "rtcm3-knowledge-patch"
+    ],
+    "rtcm 3": [
+      "rtcm3-knowledge-patch"
+    ],
+    "rtcm3": [
+      "rtcm3-knowledge-patch"
+    ],
+    "rtcm3 knowledge patch": [
+      "rtcm3-knowledge-patch"
+    ],
+    "rtk base": [
+      "rtkbase-knowledge-patch"
+    ],
+    "rtkbase": [
+      "rtkbase-knowledge-patch"
+    ],
+    "rtkbase knowledge patch": [
+      "rtkbase-knowledge-patch"
+    ],
+    "rtklib": [
+      "ntrip-rtklib-knowledge-patch"
+    ],
+    "rtkrcv": [
+      "ntrip-rtklib-knowledge-patch"
+    ],
+    "rtps": [
+      "dds-knowledge-patch"
+    ],
+    "ruby": [
+      "ruby-knowledge-patch"
+    ],
+    "ruby knowledge patch": [
+      "ruby-knowledge-patch"
+    ],
+    "ruby language": [
+      "ruby-knowledge-patch"
+    ],
+    "ruby on rails": [
+      "rails-knowledge-patch"
+    ],
+    "ruff": [
+      "ruff-knowledge-patch"
+    ],
+    "ruff formatter": [
+      "ruff-knowledge-patch"
+    ],
+    "ruff knowledge patch": [
+      "ruff-knowledge-patch"
+    ],
+    "ruff linter": [
+      "ruff-knowledge-patch"
+    ],
+    "rust": [
+      "rust-knowledge-patch"
+    ],
+    "rust cargo": [
+      "cargo-knowledge-patch"
+    ],
+    "rust knowledge patch": [
+      "rust-knowledge-patch"
+    ],
+    "rust lang": [
+      "rust-knowledge-patch"
+    ],
+    "rust polars": [
+      "polars-knowledge-patch"
+    ],
+    "rust sqlx": [
+      "sqlx-knowledge-patch"
+    ],
+    "rustlang": [
+      "rust-knowledge-patch"
+    ],
+    "saleor": [
+      "saleor-knowledge-patch"
+    ],
+    "saleor cloud": [
+      "saleor-knowledge-patch"
+    ],
+    "saleor graphql": [
+      "saleor-knowledge-patch"
+    ],
+    "saleor knowledge patch": [
+      "saleor-knowledge-patch"
+    ],
+    "satnav": [
+      "gnss-navigation-knowledge-patch"
+    ],
+    "sbom": [
+      "sbom-spdx-cyclonedx-knowledge-patch"
+    ],
+    "sbom spdx cyclonedx": [
+      "sbom-spdx-cyclonedx-knowledge-patch"
+    ],
+    "sbom spdx cyclonedx knowledge patch": [
+      "sbom-spdx-cyclonedx-knowledge-patch"
+    ],
+    "security enhanced linux": [
+      "selinux-knowledge-patch"
+    ],
+    "selinux": [
+      "selinux-knowledge-patch"
+    ],
+    "selinux knowledge patch": [
+      "selinux-knowledge-patch"
+    ],
+    "sem": [
+      "lavaan-cfa-knowledge-patch"
+    ],
+    "semanage": [
+      "selinux-knowledge-patch"
+    ],
+    "sentry": [
+      "sentry-knowledge-patch"
+    ],
+    "sentry javascript sdk": [
+      "sentry-knowledge-patch"
+    ],
+    "sentry js": [
+      "sentry-knowledge-patch"
+    ],
+    "sentry knowledge patch": [
+      "sentry-knowledge-patch"
+    ],
+    "serde": [
+      "serde-knowledge-patch"
+    ],
+    "serde knowledge patch": [
+      "serde-knowledge-patch"
+    ],
+    "serde rs": [
+      "serde-knowledge-patch"
+    ],
+    "service workers": [
+      "service-workers-pwa-knowledge-patch"
+    ],
+    "service workers and progressive web apps": [
+      "service-workers-pwa-knowledge-patch"
+    ],
+    "service workers pwa": [
+      "service-workers-pwa-knowledge-patch"
+    ],
+    "service workers pwa knowledge patch": [
+      "service-workers-pwa-knowledge-patch"
+    ],
+    "shadcn": [
+      "shadcn-ui-knowledge-patch"
+    ],
+    "shadcn ui": [
+      "shadcn-ui-knowledge-patch"
+    ],
+    "shadcn ui knowledge patch": [
+      "shadcn-ui-knowledge-patch"
+    ],
+    "shopify": [
+      "shopify-knowledge-patch"
+    ],
+    "shopify api": [
+      "shopify-knowledge-patch"
+    ],
+    "shopify app": [
+      "shopify-knowledge-patch"
+    ],
+    "shopify knowledge patch": [
+      "shopify-knowledge-patch"
+    ],
+    "shopware": [
+      "shopware-knowledge-patch"
+    ],
+    "shopware 6": [
+      "shopware-knowledge-patch"
+    ],
+    "shopware api": [
+      "shopware-knowledge-patch"
+    ],
+    "shopware knowledge patch": [
+      "shopware-knowledge-patch"
+    ],
+    "sigstore": [
+      "sigstore-cosign-knowledge-patch"
+    ],
+    "sigstore cosign": [
+      "sigstore-cosign-knowledge-patch"
+    ],
+    "sigstore cosign knowledge patch": [
+      "sigstore-cosign-knowledge-patch"
+    ],
+    "sles": [
+      "suse-knowledge-patch"
+    ],
+    "slsa": [
+      "slsa-knowledge-patch"
+    ],
+    "slsa knowledge patch": [
+      "slsa-knowledge-patch"
+    ],
+    "slsa provenance": [
+      "slsa-knowledge-patch"
+    ],
+    "slsa source": [
+      "slsa-knowledge-patch"
+    ],
+    "software bill of materials": [
+      "sbom-spdx-cyclonedx-knowledge-patch"
+    ],
+    "solid": [
+      "solidjs-knowledge-patch"
+    ],
+    "solid js": [
+      "solidjs-knowledge-patch"
+    ],
+    "solidjs": [
+      "solidjs-knowledge-patch"
+    ],
+    "solidjs knowledge patch": [
+      "solidjs-knowledge-patch"
+    ],
+    "solidstart": [
+      "solidjs-knowledge-patch"
+    ],
+    "spark": [
+      "apache-spark-knowledge-patch"
+    ],
+    "spdx": [
+      "sbom-spdx-cyclonedx-knowledge-patch"
+    ],
+    "spring boot": [
+      "spring-boot-knowledge-patch"
+    ],
+    "spring boot knowledge patch": [
+      "spring-boot-knowledge-patch"
+    ],
+    "springboot": [
+      "spring-boot-knowledge-patch"
+    ],
+    "sql alchemy": [
+      "sqlalchemy-knowledge-patch"
+    ],
+    "sqlalchemy": [
+      "sqlalchemy-knowledge-patch"
+    ],
+    "sqlalchemy core": [
+      "sqlalchemy-knowledge-patch"
+    ],
+    "sqlalchemy knowledge patch": [
+      "sqlalchemy-knowledge-patch"
+    ],
+    "sqlalchemy orm": [
+      "sqlalchemy-knowledge-patch"
+    ],
+    "sqlite": [
+      "sqlite-knowledge-patch"
+    ],
+    "sqlite knowledge patch": [
+      "sqlite-knowledge-patch"
+    ],
+    "sqlite3": [
+      "sqlite-knowledge-patch"
+    ],
+    "sqlx": [
+      "sqlx-knowledge-patch"
+    ],
+    "sqlx knowledge patch": [
+      "sqlx-knowledge-patch"
+    ],
+    "square": [
+      "square-knowledge-patch"
+    ],
+    "square api": [
+      "square-knowledge-patch"
+    ],
+    "square knowledge patch": [
+      "square-knowledge-patch"
+    ],
+    "square payments": [
+      "square-knowledge-patch"
+    ],
+    "ssh": [
+      "openssh-knowledge-patch"
+    ],
+    "ssh keygen": [
+      "openssh-knowledge-patch"
+    ],
+    "sshd": [
+      "openssh-knowledge-patch"
+    ],
+    "ssl": [
+      "openssl-tls-knowledge-patch"
+    ],
+    "storybook": [
+      "storybook-knowledge-patch"
+    ],
+    "storybook knowledge patch": [
+      "storybook-knowledge-patch"
+    ],
+    "storybookjs": [
+      "storybook-knowledge-patch"
+    ],
+    "str2str": [
+      "ntrip-rtklib-knowledge-patch"
+    ],
+    "stripe": [
+      "stripe-knowledge-patch"
+    ],
+    "stripe api": [
+      "stripe-knowledge-patch"
+    ],
+    "stripe knowledge patch": [
+      "stripe-knowledge-patch"
+    ],
+    "stripe sdk": [
+      "stripe-knowledge-patch"
+    ],
+    "structural equation modeling": [
+      "lavaan-cfa-knowledge-patch"
+    ],
+    "supabase": [
+      "supabase-knowledge-patch"
+    ],
+    "supabase js": [
+      "supabase-knowledge-patch"
+    ],
+    "supabase knowledge patch": [
+      "supabase-knowledge-patch"
+    ],
+    "supply chain levels for software artifacts": [
+      "slsa-knowledge-patch"
+    ],
+    "suse": [
+      "suse-knowledge-patch"
+    ],
+    "suse knowledge patch": [
+      "suse-knowledge-patch"
+    ],
+    "svelte": [
+      "svelte-knowledge-patch"
+    ],
+    "svelte js": [
+      "svelte-knowledge-patch"
+    ],
+    "svelte knowledge patch": [
+      "svelte-knowledge-patch"
+    ],
+    "sveltejs": [
+      "svelte-knowledge-patch"
+    ],
+    "sveltekit": [
+      "svelte-knowledge-patch"
+    ],
+    "swagger": [
+      "openapi-knowledge-patch"
+    ],
+    "swift": [
+      "swift-knowledge-patch"
+    ],
+    "swift knowledge patch": [
+      "swift-knowledge-patch"
+    ],
+    "swift lang": [
+      "swift-knowledge-patch"
+    ],
+    "swift ui": [
+      "swiftui-knowledge-patch"
+    ],
+    "swiftlang": [
+      "swift-knowledge-patch"
+    ],
+    "swiftui": [
+      "swiftui-knowledge-patch"
+    ],
+    "swiftui knowledge patch": [
+      "swiftui-knowledge-patch"
+    ],
+    "systemctl": [
+      "systemd-knowledge-patch"
+    ],
+    "systemd": [
+      "systemd-knowledge-patch"
+    ],
+    "systemd knowledge patch": [
+      "systemd-knowledge-patch"
+    ],
+    "t rpc": [
+      "trpc-knowledge-patch"
+    ],
+    "tailnet": [
+      "tailscale-knowledge-patch"
+    ],
+    "tailscale": [
+      "tailscale-knowledge-patch"
+    ],
+    "tailscale knowledge patch": [
+      "tailscale-knowledge-patch"
+    ],
+    "tailscale vpn": [
+      "tailscale-knowledge-patch"
+    ],
+    "tailwind": [
+      "tailwind-knowledge-patch"
+    ],
+    "tailwind css": [
+      "tailwind-knowledge-patch"
+    ],
+    "tailwind knowledge patch": [
+      "tailwind-knowledge-patch"
+    ],
+    "tailwindcss": [
+      "tailwind-knowledge-patch"
+    ],
+    "tanstack query": [
+      "tanstack-query-knowledge-patch"
+    ],
+    "tanstack query knowledge patch": [
+      "tanstack-query-knowledge-patch"
+    ],
+    "tanstack react router": [
+      "tanstack-router-knowledge-patch"
+    ],
+    "tanstack router": [
+      "tanstack-router-knowledge-patch"
+    ],
+    "tanstack router knowledge patch": [
+      "tanstack-router-knowledge-patch"
+    ],
+    "tauri": [
+      "tauri-knowledge-patch"
+    ],
+    "tauri apps": [
+      "tauri-knowledge-patch"
+    ],
+    "tauri knowledge patch": [
+      "tauri-knowledge-patch"
+    ],
+    "tauri rs": [
+      "tauri-knowledge-patch"
+    ],
+    "temporal": [
+      "temporal-knowledge-patch"
+    ],
+    "temporal cloud": [
+      "temporal-knowledge-patch"
+    ],
+    "temporal io": [
+      "temporal-knowledge-patch"
+    ],
+    "temporal knowledge patch": [
+      "temporal-knowledge-patch"
+    ],
+    "temporal server": [
+      "temporal-knowledge-patch"
+    ],
+    "terraform": [
+      "terraform-knowledge-patch"
+    ],
+    "terraform knowledge patch": [
+      "terraform-knowledge-patch"
+    ],
+    "tf": [
+      "terraform-knowledge-patch"
+    ],
+    "three": [
+      "threejs-knowledge-patch"
+    ],
+    "three js": [
+      "threejs-knowledge-patch"
+    ],
+    "threejs": [
+      "threejs-knowledge-patch"
+    ],
+    "threejs knowledge patch": [
+      "threejs-knowledge-patch"
+    ],
+    "timescale": [
+      "timescaledb-knowledge-patch"
+    ],
+    "timescale db": [
+      "timescaledb-knowledge-patch"
+    ],
+    "timescaledb": [
+      "timescaledb-knowledge-patch"
+    ],
+    "timescaledb knowledge patch": [
+      "timescaledb-knowledge-patch"
+    ],
+    "tls": [
+      "openssl-tls-knowledge-patch"
+    ],
+    "tofu": [
+      "opentofu-knowledge-patch",
+      "terraform-knowledge-patch"
+    ],
+    "tokio": [
+      "tokio-knowledge-patch"
+    ],
+    "tokio knowledge patch": [
+      "tokio-knowledge-patch"
+    ],
+    "tokio rs": [
+      "tokio-knowledge-patch"
+    ],
+    "torch": [
+      "pytorch-knowledge-patch"
+    ],
+    "traefik": [
+      "traefik-knowledge-patch"
+    ],
+    "traefik knowledge patch": [
+      "traefik-knowledge-patch"
+    ],
+    "traefik proxy": [
+      "traefik-knowledge-patch"
+    ],
+    "transformers": [
+      "transformers-knowledge-patch"
+    ],
+    "transformers knowledge patch": [
+      "transformers-knowledge-patch"
+    ],
+    "trino": [
+      "trino-knowledge-patch"
+    ],
+    "trino knowledge patch": [
+      "trino-knowledge-patch"
+    ],
+    "trino sql": [
+      "trino-knowledge-patch"
+    ],
+    "trivy": [
+      "trivy-knowledge-patch"
+    ],
+    "trivy knowledge patch": [
+      "trivy-knowledge-patch"
+    ],
+    "trivy scanner": [
+      "trivy-knowledge-patch"
+    ],
+    "trpc": [
+      "trpc-knowledge-patch"
+    ],
+    "trpc knowledge patch": [
+      "trpc-knowledge-patch"
+    ],
+    "ts": [
+      "typescript-knowledge-patch"
+    ],
+    "tsc": [
+      "typescript-knowledge-patch"
+    ],
+    "tui rs": [
+      "ratatui-knowledge-patch"
+    ],
+    "tumbleweed": [
+      "suse-knowledge-patch"
+    ],
+    "turbo build": [
+      "turborepo-knowledge-patch"
+    ],
+    "turbo repo": [
+      "turborepo-knowledge-patch"
+    ],
+    "turborepo": [
+      "turborepo-knowledge-patch"
+    ],
+    "turborepo knowledge patch": [
+      "turborepo-knowledge-patch"
+    ],
+    "twcss": [
+      "tailwind-knowledge-patch"
+    ],
+    "typescript": [
+      "typescript-knowledge-patch"
+    ],
+    "typescript knowledge patch": [
+      "typescript-knowledge-patch"
+    ],
+    "uber h3": [
+      "h3-geospatial-knowledge-patch"
+    ],
+    "ubuntu": [
+      "ubuntu-knowledge-patch"
+    ],
+    "ubuntu knowledge patch": [
+      "ubuntu-knowledge-patch"
+    ],
+    "ubuntu linux": [
+      "ubuntu-knowledge-patch"
+    ],
+    "unbound": [
+      "unbound-knowledge-patch"
+    ],
+    "unbound dns": [
+      "unbound-knowledge-patch"
+    ],
+    "unbound knowledge patch": [
+      "unbound-knowledge-patch"
+    ],
+    "unbound resolver": [
+      "unbound-knowledge-patch"
+    ],
+    "ups": [
+      "ups-shipping-knowledge-patch"
+    ],
+    "ups api": [
+      "ups-shipping-knowledge-patch"
+    ],
+    "ups shipping": [
+      "ups-shipping-knowledge-patch"
+    ],
+    "ups shipping knowledge patch": [
+      "ups-shipping-knowledge-patch"
+    ],
+    "user data": [
+      "cloud-init-knowledge-patch"
+    ],
+    "uv": [
+      "uv-knowledge-patch"
+    ],
+    "uv knowledge patch": [
+      "uv-knowledge-patch"
+    ],
+    "uv package manager": [
+      "uv-knowledge-patch"
+    ],
+    "v llm": [
+      "vllm-knowledge-patch"
+    ],
+    "vault": [
+      "hashicorp-vault-knowledge-patch"
+    ],
+    "vector extension": [
+      "pgvector-knowledge-patch"
+    ],
+    "vendure": [
+      "vendure-knowledge-patch"
+    ],
+    "vendure api": [
+      "vendure-knowledge-patch"
+    ],
+    "vendure commerce": [
+      "vendure-knowledge-patch"
+    ],
+    "vendure knowledge patch": [
+      "vendure-knowledge-patch"
+    ],
+    "vercel ai": [
+      "vercel-ai-sdk-knowledge-patch"
+    ],
+    "vercel ai sdk": [
+      "vercel-ai-sdk-knowledge-patch"
+    ],
+    "vercel ai sdk knowledge patch": [
+      "vercel-ai-sdk-knowledge-patch"
+    ],
+    "vi test": [
+      "vitest-knowledge-patch"
+    ],
+    "vite": [
+      "vite-knowledge-patch"
+    ],
+    "vite js": [
+      "vite-knowledge-patch"
+    ],
+    "vite knowledge patch": [
+      "vite-knowledge-patch"
+    ],
+    "vitejs": [
+      "vite-knowledge-patch"
+    ],
+    "vitest": [
+      "vitest-knowledge-patch"
+    ],
+    "vitest knowledge patch": [
+      "vitest-knowledge-patch"
+    ],
+    "vllm": [
+      "vllm-knowledge-patch"
+    ],
+    "vllm knowledge patch": [
+      "vllm-knowledge-patch"
+    ],
+    "vllm server": [
+      "vllm-knowledge-patch"
+    ],
+    "vue": [
+      "vuejs-knowledge-patch"
+    ],
+    "vue js": [
+      "vuejs-knowledge-patch"
+    ],
+    "vue query": [
+      "tanstack-query-knowledge-patch"
+    ],
+    "vuejs": [
+      "vuejs-knowledge-patch"
+    ],
+    "vuejs knowledge patch": [
+      "vuejs-knowledge-patch"
+    ],
+    "wasi": [
+      "wasm-wasi-knowledge-patch"
+    ],
+    "wasm": [
+      "wasm-wasi-knowledge-patch"
+    ],
+    "wasm wasi": [
+      "wasm-wasi-knowledge-patch"
+    ],
+    "wasm wasi knowledge patch": [
+      "wasm-wasi-knowledge-patch"
+    ],
+    "web assembly": [
+      "wasm-wasi-knowledge-patch"
+    ],
+    "web authentication": [
+      "webauthn-passkeys-knowledge-patch"
+    ],
+    "web gpu": [
+      "webgpu-knowledge-patch"
+    ],
+    "webassembly system interface": [
+      "wasm-wasi-knowledge-patch"
+    ],
+    "webassembly wasi": [
+      "wasm-wasi-knowledge-patch"
+    ],
+    "webauthn": [
+      "webauthn-passkeys-knowledge-patch"
+    ],
+    "webauthn passkeys": [
+      "webauthn-passkeys-knowledge-patch"
+    ],
+    "webauthn passkeys knowledge patch": [
+      "webauthn-passkeys-knowledge-patch"
+    ],
+    "webgpu": [
+      "webgpu-knowledge-patch"
+    ],
+    "webgpu api": [
+      "webgpu-knowledge-patch"
+    ],
+    "webgpu knowledge patch": [
+      "webgpu-knowledge-patch"
+    ],
+    "webgpu wgsl": [
+      "webgpu-knowledge-patch"
+    ],
+    "wg": [
+      "wireguard-knowledge-patch"
+    ],
+    "wgs 84": [
+      "geodesy-wgs84-knowledge-patch"
+    ],
+    "wgs84": [
+      "geodesy-wgs84-knowledge-patch"
+    ],
+    "wgsl": [
+      "webgpu-knowledge-patch"
+    ],
+    "wire guard": [
+      "wireguard-knowledge-patch"
+    ],
+    "wireguard": [
+      "wireguard-knowledge-patch"
+    ],
+    "wireguard knowledge patch": [
+      "wireguard-knowledge-patch"
+    ],
+    "woo": [
+      "woocommerce-knowledge-patch"
+    ],
+    "woo commerce": [
+      "woocommerce-knowledge-patch"
+    ],
+    "woocommerce": [
+      "woocommerce-knowledge-patch"
+    ],
+    "woocommerce knowledge patch": [
+      "woocommerce-knowledge-patch"
+    ],
+    "wordpress": [
+      "wordpress-knowledge-patch"
+    ],
+    "wordpress knowledge patch": [
+      "wordpress-knowledge-patch"
+    ],
+    "work os": [
+      "workos-knowledge-patch"
+    ],
+    "workbox": [
+      "service-workers-pwa-knowledge-patch"
+    ],
+    "workers": [
+      "cloudflare-workers-knowledge-patch"
+    ],
+    "workos": [
+      "workos-knowledge-patch"
+    ],
+    "workos knowledge patch": [
+      "workos-knowledge-patch"
+    ],
+    "wp core": [
+      "wordpress-knowledge-patch"
+    ],
+    "zephyr": [
+      "zephyr-knowledge-patch"
+    ],
+    "zephyr knowledge patch": [
+      "zephyr-knowledge-patch"
+    ],
+    "zephyr rtos": [
+      "zephyr-knowledge-patch"
+    ],
+    "zig": [
+      "zig-knowledge-patch"
+    ],
+    "zig knowledge patch": [
+      "zig-knowledge-patch"
+    ],
+    "zig lang": [
+      "zig-knowledge-patch"
+    ],
+    "ziglang": [
+      "zig-knowledge-patch"
+    ],
+    "zitadel": [
+      "zitadel-knowledge-patch"
+    ],
+    "zitadel iam": [
+      "zitadel-knowledge-patch"
+    ],
+    "zitadel knowledge patch": [
+      "zitadel-knowledge-patch"
+    ]
+  }
+}
