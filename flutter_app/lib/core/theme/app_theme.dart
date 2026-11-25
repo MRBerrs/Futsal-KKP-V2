@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const bgDark = Color(0xFF141817);
-  static const cardDark = Color(0xFF1D2421);
-  static const surfaceDark = Color(0xFF29312D);
-  static const accentLime = Color(0xFF75A982);
-  static const textSecondary = Color(0xFFADB7B1);
-  static const success = Color(0xFF7BC99A);
-  static const warning = Color(0xFFE5B96F);
-  static const danger = Color(0xFFE1847D);
-  static const info = Color(0xFF7FAECC);
-  static const outlineDark = Color(0xFF3A4640);
+  static const bgDark = Color(0xFF101512);
+  static const cardDark = Color(0xFF1A211D);
+  static const surfaceDark = Color(0xFF252E28);
+  static const accentLime = Color(0xFFB8E35D);
+  static const textSecondary = Color(0xFFB4BDB6);
+  static const success = Color(0xFF74C69D);
+  static const warning = Color(0xFFF0BE65);
+  static const danger = Color(0xFFED817C);
+  static const info = Color(0xFF83B9D5);
+  static const outlineDark = Color(0xFF354139);
 
   static ThemeData get darkTheme {
     return ThemeData(
@@ -39,6 +39,17 @@ class AppTheme {
           fontSize: 20,
           fontWeight: FontWeight.w700,
         ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: surfaceDark,
+        contentTextStyle: const TextStyle(color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: cardDark,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
       cardTheme: CardThemeData(
         color: cardDark,
@@ -78,7 +89,15 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardDark,
-        indicatorColor: accentLime.withValues(alpha: 0.22),
+        indicatorColor: accentLime.withValues(alpha: 0.2),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+              color: states.contains(WidgetState.selected)
+                  ? Colors.white
+                  : textSecondary,
+              fontWeight: states.contains(WidgetState.selected)
+                  ? FontWeight.w700
+                  : FontWeight.w500,
+            )),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'core/theme/app_theme.dart';
 import 'models/app_update_info.dart';
 import 'services/api_client.dart';
 import 'services/app_release_notes.dart';
+import 'services/update_prompt_policy.dart';
 import 'screens/dashboard/dashboard_screen.dart';
 import 'screens/login/login_screen.dart';
 
@@ -28,6 +29,20 @@ Future<void> main() async {
       MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
       (_) => false,
     );
+  };
+  ApiClient.onServerUnavailable = () {
+    final context = appNavigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            'Server sedang tidak dapat dihubungi. Periksa internet atau hubungi Admin jR Futsal.',
+          ),
+        ),
+      );
   };
   final preferences = await SharedPreferences.getInstance();
   final hasSession = preferences.getString('token') != null;
@@ -76,7 +91,7 @@ class _FutsalAppState extends State<FutsalApp> {
                   children: currentReleaseNotes
                       .map((note) => Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: Text('•  $note'),
+                            child: Text('\u2022  $note'),
                           ))
                       .toList(),
                 ),
@@ -94,9 +109,7 @@ class _FutsalAppState extends State<FutsalApp> {
       }
 
       if (!mounted) return;
-      final response = await ApiClient()
-          .request('app_update.php')
-          .timeout(const Duration(seconds: 8));
+      final response = await ApiClient().request('app_update.php');
       final rawData = response['data'];
       if (rawData is! Map) return;
 
@@ -104,16 +117,23 @@ class _FutsalAppState extends State<FutsalApp> {
         Map<String, dynamic>.from(rawData),
       );
       final installedBuild = int.tryParse(currentBuild) ?? 0;
-      if (update.latestBuild <= installedBuild) return;
-
       final promptedBuild = preferences.getInt('update_prompted_build') ?? 0;
-      if (update.latestBuild <= promptedBuild) return;
-      await preferences.setInt('update_prompted_build', update.latestBuild);
+      final promptedDownloadUrl =
+          preferences.getString('update_prompted_download_url') ?? '';
+      if (!UpdatePromptPolicy.shouldShow(
+        installedBuild: installedBuild,
+        latestBuild: update.latestBuild,
+        lastPromptedBuild: promptedBuild,
+        latestDownloadUrl: update.downloadUrl,
+        lastPromptedDownloadUrl: promptedDownloadUrl,
+      )) {
+        return;
+      }
 
       if (!mounted) return;
       final context = appNavigatorKey.currentContext;
       if (context == null || !context.mounted) return;
-      await showDialog<void>(
+      final deferred = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text('Pembaruan tersedia: ${update.latestVersion}'),
@@ -130,7 +150,7 @@ class _FutsalAppState extends State<FutsalApp> {
                   ...update.changelog.map(
                     (note) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: Text('•  $note'),
+                      child: Text('\u2022  $note'),
                     ),
                   ),
                 ],
@@ -145,13 +165,13 @@ class _FutsalAppState extends State<FutsalApp> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
               child: const Text('Nanti'),
             ),
             if (update.downloadUri case final Uri downloadUri)
               FilledButton(
                 onPressed: () async {
-                  Navigator.of(dialogContext).pop();
+                  Navigator.of(dialogContext).pop(false);
                   final opened = await launchUrl(
                     downloadUri,
                     mode: LaunchMode.externalApplication,
@@ -172,6 +192,13 @@ class _FutsalAppState extends State<FutsalApp> {
           ],
         ),
       );
+      if (deferred == true) {
+        await preferences.setInt('update_prompted_build', update.latestBuild);
+        await preferences.setString(
+          'update_prompted_download_url',
+          update.downloadUrl.trim(),
+        );
+      }
     } catch (_) {
       // Informasi versi bersifat tambahan; kegagalan jaringan tidak memblokir login.
     }

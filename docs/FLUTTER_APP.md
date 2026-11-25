@@ -5,8 +5,8 @@ Aplikasi pemesanan dan pengelolaan lapangan futsal. Aplikasi Flutter berkomunika
 ## Persiapan backend
 
 1. Jalankan MySQL dan web server PHP (misalnya melalui XAMPP).
-2. Untuk instalasi baru, impor `database/futsal_booking.sql` lalu `database/seed_demo.sql`; jangan jalankan migration di atas schema baru. Untuk database lama, jalankan hanya migration yang belum pernah diterapkan secara berurutan. Sebelum migration `004_unique_customer_email_login.sql`, pastikan semua email yang sudah terisi tidak duplikat.
-3. Letakkan folder `api` di document root web server sehingga endpoint dapat diakses, misalnya melalui `http://localhost/futsal/api`.
+2. Untuk instalasi baru, impor `../database/futsal_booking.sql` lalu `../database/seed_demo.sql`; jangan jalankan migration di atas schema baru. Untuk database lama, jalankan hanya migration yang belum pernah diterapkan secara berurutan. Sebelum migration `004_unique_customer_email_login.sql`, pastikan semua email yang sudah terisi tidak duplikat. Schema baru sudah punya tabel kritik/saran; pada database lama, jalankan `../database/migrations/005_app_feedback.sql` satu kali.
+3. Letakkan folder `../api` di document root web server sehingga endpoint dapat diakses, misalnya melalui `http://localhost/futsal/api`.
 4. Secara default API memakai `127.0.0.1`, database `futsal_booking`, user `root`, dan password kosong. Atur environment server berikut untuk konfigurasi lain:
 
    - `FUTSAL_DB_HOST`
@@ -45,13 +45,13 @@ Untuk uji cepat di HP, buat APK debug:
 flutter build apk --debug --dart-define=API_BASE_URL=https://domain-akun-anda.ngrok-free.dev/futsal/api
 ```
 
-Untuk APK release yang lebih kecil, pisahkan berdasarkan arsitektur perangkat:
+Untuk satu APK release universal yang memuat ABI Android umum (arm32, arm64, dan x86-64), jalankan tanpa opsi `--split-per-abi`:
 
 ```powershell
-flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://domain-akun-anda.ngrok-free.dev/futsal/api
+flutter build apk --release --dart-define=API_BASE_URL=https://domain-akun-anda.ngrok-free.dev/futsal/api
 ```
 
-APK `app-arm64-v8a-release.apk` biasanya untuk HP Android 64-bit modern. File hasil ada di `build/app/outputs/flutter-apk/`. Jangan kirim APK debug untuk distribusi. `flutter clean` menghapus file hasil build/cache yang dapat dibuat ulang; simpan file APK penting yang ada di dalam folder `build/` terlebih dahulu.
+File `app-release.apk` berisi library semua ABI yang didukung; Android memilih ABI sesuai perangkat saat instalasi. File hasil ada di `build/app/outputs/flutter-apk/`. Jangan kirim APK debug untuk distribusi. `flutter clean` menghapus file hasil build/cache yang dapat dibuat ulang; simpan file APK penting yang ada di dalam folder `build/` terlebih dahulu.
 
 ### Build platform lain
 
@@ -67,8 +67,9 @@ APK `app-arm64-v8a-release.apk` biasanya untuk HP Android 64-bit modern. File ha
 - `lib/services`: komunikasi HTTP, session, dan cetak.
 - `../api`: endpoint REST PHP.
 - `../database`: skema awal dan migration MySQL.
-- `../docs`: spesifikasi, checklist, dan dokumen pengujian.
+- `.`: spesifikasi, checklist, dan dokumen pengujian.
 
 ## Dokumentasi
 
-Lihat `../docs/SRS_Aplikasi_Futsal.md` untuk kebutuhan sistem dan `../docs/status_checklist.md` untuk status fitur serta hal yang masih perlu divalidasi.
+Lihat [SRS_Aplikasi_Futsal.md](SRS_Aplikasi_Futsal.md) untuk kebutuhan sistem dan [status_checklist.md](status_checklist.md) untuk status fitur serta hal yang masih perlu divalidasi.
+Aturan menaikkan versi dan nomor build ada di [SEMVER_RELEASES.md](SEMVER_RELEASES.md).

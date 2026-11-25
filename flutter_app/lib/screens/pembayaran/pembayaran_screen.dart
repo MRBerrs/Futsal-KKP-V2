@@ -95,6 +95,15 @@ class _PembayaranScreenState extends State<PembayaranScreen> {
     }
   }
 
+  String _rupiah(double amount) {
+    final digits = amount.round().toString();
+    final grouped = digits.replaceAllMapped(
+      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+    return 'Rp $grouped';
+  }
+
   Future<void> _verifyPayment(Payment payment, String status) async {
     final action = status == 'disetujui' ? 'menyetujui' : 'menolak';
     final noteController = TextEditingController();
@@ -357,63 +366,139 @@ class _PembayaranScreenState extends State<PembayaranScreen> {
                       final payment = payments[index];
                       final verification =
                           payment.verificationStatus ?? 'pending';
+                      final statusColor = _statusColor(verification);
                       return Card(
-                        child: ListTile(
-                          isThreeLine: true,
-                          leading: CircleAvatar(
-                            backgroundColor: _statusColor(verification)
-                                .withValues(alpha: 0.14),
-                            child: Icon(Icons.payments,
-                                color: _statusColor(verification)),
-                          ),
-                          title: Text(
-                            '${payment.memberName ?? 'Pelanggan'} • ${payment.bookingCode}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            '${payment.method.toUpperCase()} • Rp ${payment.amount}\n'
-                            'Verifikasi: ${verification.toUpperCase()}\n'
-                            '${payment.paidAt ?? ''}',
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          trailing: PopupMenuButton<String>(
-                            tooltip: 'Aksi pembayaran',
-                            onSelected: (action) {
-                              switch (action) {
-                                case 'proof':
-                                  _showProofDialog(payment);
-                                  break;
-                                case 'print':
-                                  PrintService.previewPayment({
-                                    'kode_booking': payment.bookingCode,
-                                    'jumlah': payment.amount,
-                                    'metode': payment.method,
-                                    'status': payment.status,
-                                    'dibayar_pada': payment.paidAt,
-                                  });
-                                  break;
-                                case 'approve':
-                                  _verifyPayment(payment, 'disetujui');
-                                  break;
-                                case 'reject':
-                                  _verifyPayment(payment, 'ditolak');
-                                  break;
-                              }
-                            },
-                            itemBuilder: (_) => [
-                              const PopupMenuItem(
-                                  value: 'proof', child: Text('Lihat bukti')),
-                              const PopupMenuItem(
-                                  value: 'print', child: Text('Cetak nota')),
-                              if (verification == 'pending') ...[
-                                const PopupMenuDivider(),
-                                const PopupMenuItem(
-                                    value: 'approve', child: Text('Setujui')),
-                                const PopupMenuItem(
-                                    value: 'reject', child: Text('Tolak')),
-                              ],
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CircleAvatar(
+                                    backgroundColor:
+                                        statusColor.withValues(alpha: 0.14),
+                                    child: Icon(Icons.payments_outlined,
+                                        color: statusColor),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          payment.memberName ?? 'Pelanggan',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w700),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          payment.bookingCode,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                color: AppTheme.textSecondary,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  PopupMenuButton<String>(
+                                    tooltip: 'Aksi pembayaran',
+                                    onSelected: (action) {
+                                      switch (action) {
+                                        case 'proof':
+                                          _showProofDialog(payment);
+                                          break;
+                                        case 'print':
+                                          PrintService.previewPayment({
+                                            'kode_booking': payment.bookingCode,
+                                            'jumlah': payment.amount,
+                                            'metode': payment.method,
+                                            'status': payment.status,
+                                            'dibayar_pada': payment.paidAt,
+                                          });
+                                          break;
+                                        case 'approve':
+                                          _verifyPayment(payment, 'disetujui');
+                                          break;
+                                        case 'reject':
+                                          _verifyPayment(payment, 'ditolak');
+                                          break;
+                                      }
+                                    },
+                                    itemBuilder: (_) => [
+                                      const PopupMenuItem(
+                                          value: 'proof',
+                                          child: Text('Lihat bukti')),
+                                      const PopupMenuItem(
+                                          value: 'print',
+                                          child: Text('Cetak nota')),
+                                      if (verification == 'pending') ...[
+                                        const PopupMenuDivider(),
+                                        const PopupMenuItem(
+                                            value: 'approve',
+                                            child: Text('Setujui')),
+                                        const PopupMenuItem(
+                                            value: 'reject',
+                                            child: Text('Tolak')),
+                                      ],
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  _PaymentBadge(
+                                      label: verification.toUpperCase(),
+                                      color: statusColor),
+                                  _PaymentBadge(
+                                      label: payment.method.toUpperCase(),
+                                      color: AppTheme.info),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      _rupiah(payment.amount),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                  ),
+                                  if (payment.paidAt?.isNotEmpty == true)
+                                    Flexible(
+                                      child: Text(
+                                        payment.paidAt!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.end,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: AppTheme.textSecondary,
+                                            ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ],
                           ),
                         ),
@@ -424,6 +509,34 @@ class _PembayaranScreenState extends State<PembayaranScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _PaymentBadge extends StatelessWidget {
+  const _PaymentBadge({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.36)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.35,
+        ),
       ),
     );
   }

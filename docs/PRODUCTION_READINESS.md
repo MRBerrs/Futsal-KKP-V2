@@ -23,7 +23,7 @@ Target rilis: production. Status saat ini: **NO-GO** sampai semua blocker bertan
 - HTTP cleartext hanya diizinkan untuk build Android debug; build release memakai kebijakan HTTPS Android.
 - Release Android tidak lagi memakai debug signing key dan membaca signing values dari `android/key.properties`.
 - File keystore lokal, konfigurasi environment, upload runtime, dan output build dikecualikan dari Git.
-- README root dan dokumentasi endpoint API menjelaskan susunan project dan alur setup.
+- Dokumentasi project dan endpoint API menjelaskan susunan project dan alur setup.
 
 ## Validasi teknis sebelum serah rilis
 

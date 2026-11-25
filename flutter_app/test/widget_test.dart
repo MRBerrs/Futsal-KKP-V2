@@ -15,7 +15,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('jR Futsal'), findsOneWidget);
-    expect(find.text('Username'), findsOneWidget);
+    expect(find.text('Username atau email'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Masuk'), findsOneWidget);
   });

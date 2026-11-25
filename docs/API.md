@@ -41,6 +41,9 @@ Semua URL relatif terhadap base URL API, misalnya `https://domain-anda/api`.
 | `verifikasi_pembayaran.php` | PUT | Admin |
 | `payment_proof.php?payment_id=<id>` | GET | Admin atau pemilik booking |
 | `notifications.php` | GET, PUT | Semua role terautentikasi |
+| `feedback.php` | GET | Semua role melihat masukan sendiri; Admin melihat seluruh masukan |
+| `feedback.php` | POST | Semua role terautentikasi; kirim kritik/saran |
+| `feedback.php` | PUT | Admin; tanggapi dan ubah status masukan |
 | `laporan.php` | GET | Admin |
 | `laporan_detail.php` | GET | Admin |
 
@@ -93,4 +96,4 @@ Booking berstatus `konfirmasi` otomatis menjadi `selesai` setelah waktu `jam_sel
 
 ## Catatan deployment
 
-Web server perlu PHP dengan `pdo_mysql`, `fileinfo`, dan izin tulis hanya pada folder upload bukti. Folder upload memuat aturan Apache untuk menolak akses langsung; endpoint `payment_proof.php` memeriksa admin atau kepemilikan booking sebelum mengirim file. Jika memakai Nginx atau server lain, pasang aturan setara agar `/uploads/` ditolak dari web. Checklist deployment lengkap ada di `../docs/PRODUCTION_READINESS.md`.
+Web server perlu PHP dengan `pdo_mysql`, `fileinfo`, dan izin tulis hanya pada folder upload bukti. Folder upload memuat aturan Apache untuk menolak akses langsung; endpoint `payment_proof.php` memeriksa admin atau kepemilikan booking sebelum mengirim file. Jika memakai Nginx atau server lain, pasang aturan setara agar `/uploads/` ditolak dari web. Checklist deployment lengkap ada di [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).

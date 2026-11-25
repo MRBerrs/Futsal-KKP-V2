@@ -128,6 +128,23 @@ CREATE TABLE notifications (
   CONSTRAINT fk_notification_booking FOREIGN KEY (booking_id) REFERENCES booking(id) ON DELETE SET NULL
 );
 
+CREATE TABLE app_feedback (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL,
+  kategori ENUM('bug', 'saran', 'keluhan', 'lainnya') NOT NULL,
+  judul VARCHAR(100) NOT NULL,
+  pesan TEXT NOT NULL,
+  status ENUM('baru', 'diproses', 'selesai') NOT NULL DEFAULT 'baru',
+  tanggapan_admin TEXT NULL,
+  dijawab_oleh INT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_feedback_user_created (user_id, created_at),
+  INDEX idx_feedback_status_created (status, created_at),
+  CONSTRAINT fk_feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_feedback_admin FOREIGN KEY (dijawab_oleh) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE operational_settings (
   id TINYINT UNSIGNED PRIMARY KEY,
   nama_usaha VARCHAR(150) NOT NULL DEFAULT 'Jaya Raya Futsal Academy',

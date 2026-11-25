@@ -16,6 +16,8 @@
 - [x] Mengirim pembayaran DP/pelunasan.
 - [x] Upload bukti pembayaran.
 - [x] Melihat notifikasi.
+- [x] Mengirim kritik/saran dan melihat status/tanggapan dari Admin.
+- [x] Admin membaca, membalas, dan menyelesaikan masukan pengguna.
 - [x] Pengingat booking untuk jadwal besok.
 - [x] Bottom navigation customer.
 - [x] Validasi bentrok untuk seluruh rentang waktu durasi booking.
@@ -77,6 +79,7 @@
 - [x] Model AppNotification.
 - [x] Model ReportSummary.
 - [x] Model TodaySchedule.
+- [x] Model FeedbackItem.
 - [x] Repository authentication.
 - [x] Repository profile.
 - [x] Repository field.
@@ -87,6 +90,7 @@
 - [x] Repository notification.
 - [x] Repository report.
 - [x] Repository today schedule.
+- [x] Repository feedback.
 - [x] Session service.
 - [x] API client service.
 - [x] Print service.
@@ -94,8 +98,8 @@
 ## Validasi Teknis
 
 - [x] `dart analyze lib` tanpa issue.
-- [ ] `flutter analyze` via Flutter CLI (wrapper gagal menemukan Git di PATH pada environment ini).
-- [ ] `flutter test` setelah analyzer dapat dijalankan.
+- [x] `dart analyze lib test` tanpa issue.
+- [x] `flutter test` (16 test lulus, termasuk 4 test kritik/saran).
 - [x] PHP lint seluruh endpoint berhasil.
 - [x] File debug PHP dihapus.
 - [ ] Black Box runtime seluruh alur.

@@ -1,13 +1,62 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'api_connection_policy.dart';
+
 class ApiClient {
   static void Function()? onUnauthorized;
+  static void Function()? onServerUnavailable;
   static bool _handlingUnauthorized = false;
+  static bool _serverUnavailableNotified = false;
+
+  static const _serverUnavailableMessage =
+      'Server sedang tidak dapat dihubungi. Periksa koneksi internet atau hubungi Admin jR Futsal.';
+  static const _requestTimeout = Duration(seconds: 15);
+  static const _uploadTimeout = Duration(seconds: 45);
 
   static void resetUnauthorizedState() => _handlingUnauthorized = false;
+
+  static Exception _reportServerUnavailable() {
+    if (!_serverUnavailableNotified) {
+      _serverUnavailableNotified = true;
+      onServerUnavailable?.call();
+    }
+    return Exception(_serverUnavailableMessage);
+  }
+
+  static void _markServerAvailable() => _serverUnavailableNotified = false;
+
+  Future<T> _send<T>(
+    Future<T> Function() operation, {
+    Duration timeout = _requestTimeout,
+    String method = 'GET',
+  }) async {
+    var attempt = 0;
+    while (true) {
+      try {
+        final result = await operation().timeout(timeout);
+        _markServerAvailable();
+        return result;
+      } catch (error) {
+        if (ApiConnectionPolicy.shouldRetry(
+          error,
+          method: method,
+          attempt: attempt,
+        )) {
+          attempt++;
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+          continue;
+        }
+        if (ApiConnectionPolicy.isConnectionFailure(error)) {
+          throw _reportServerUnavailable();
+        }
+        rethrow;
+      }
+    }
+  }
 
   Future<void> _expireSession(SharedPreferences preferences) async {
     await preferences.clear();
@@ -63,8 +112,17 @@ class ApiClient {
       request.files.add(await http.MultipartFile.fromPath(fileField, filePath));
     }
 
-    final streamed = await request.send();
-    final response = await http.Response.fromStream(streamed);
+    final response = await _send(
+      () async {
+        final streamed = await request.send();
+        return http.Response.fromStream(streamed);
+      },
+      timeout: _uploadTimeout,
+      method: 'POST',
+    );
+    if (response.statusCode >= 500) {
+      throw _reportServerUnavailable();
+    }
     if (response.statusCode == 401 && token != null) {
       await _expireSession(preferences);
       throw Exception('Sesi login telah berakhir. Silakan masuk kembali.');
@@ -93,23 +151,26 @@ class ApiClient {
 
     late http.Response response;
     final encodedBody = body == null ? null : jsonEncode(body);
-    switch (method) {
-      case 'POST':
-        response = await http.post(
-          uri,
-          headers: requestHeaders,
-          body: encodedBody,
-        );
-        break;
-      case 'PUT':
-        response = await http.put(
-          uri,
-          headers: requestHeaders,
-          body: encodedBody,
-        );
-        break;
-      default:
-        response = await http.get(uri, headers: requestHeaders);
+    response = await _send(() async {
+      switch (method) {
+        case 'POST':
+          return http.post(
+            uri,
+            headers: requestHeaders,
+            body: encodedBody,
+          );
+        case 'PUT':
+          return http.put(
+            uri,
+            headers: requestHeaders,
+            body: encodedBody,
+          );
+        default:
+          return http.get(uri, headers: requestHeaders);
+      }
+    }, method: method);
+    if (response.statusCode >= 500) {
+      throw _reportServerUnavailable();
     }
 
     if (response.statusCode == 401 && token != null) {
