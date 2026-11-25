@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../services/api_client.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.api});
+
+  final ApiClient? api;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -11,7 +14,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _api = ApiClient();
+  late final _api = widget.api ?? ApiClient();
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _openController = TextEditingController();
@@ -35,6 +38,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final settings = Map<String, dynamic>.from(response['data'] as Map);
       _nameController.text = settings['nama_usaha']?.toString() ?? '';
       _addressController.text = settings['alamat']?.toString() ?? '';
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString('nama_usaha', _nameController.text.trim());
+      await preferences.setString(
+        'alamat_usaha',
+        _addressController.text.trim(),
+      );
       _openController.text = _safeTime(settings['jam_buka']);
       _closeController.text = _safeTime(settings['jam_tutup']);
       _openAllDay =
@@ -71,6 +80,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'info_pembayaran': _paymentInfoController.text.trim(),
           'minimal_dp': double.parse(_minimumDpController.text.trim()),
         },
+      );
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString('nama_usaha', _nameController.text.trim());
+      await preferences.setString(
+        'alamat_usaha',
+        _addressController.text.trim(),
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -131,31 +146,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: _openAllDay,
                     onChanged: (value) => setState(() => _openAllDay = value),
                   ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _openController,
-                          enabled: !_openAllDay,
-                          keyboardType: TextInputType.datetime,
-                          decoration: const InputDecoration(
-                              labelText: 'Jam buka (HH:MM)'),
-                          validator: _openAllDay ? null : _validateTime,
-                        ),
+                  if (_openAllDay)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Lapangan tersedia sepanjang hari. Jam buka dan tutup dikirim sebagai NULL.',
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _closeController,
-                          enabled: !_openAllDay,
-                          keyboardType: TextInputType.datetime,
-                          decoration: const InputDecoration(
-                              labelText: 'Jam tutup (HH:MM)'),
-                          validator: _openAllDay ? null : _validateTime,
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextFormField(
+                            controller: _openController,
+                            keyboardType: TextInputType.datetime,
+                            decoration: const InputDecoration(
+                                labelText: 'Jam buka (HH:MM)'),
+                            validator: _validateTime,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextFormField(
+                            controller: _closeController,
+                            keyboardType: TextInputType.datetime,
+                            decoration: const InputDecoration(
+                                labelText: 'Jam tutup (HH:MM)'),
+                            validator: _validateTime,
+                          ),
+                        ),
+                      ],
+                    ),
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _minimumDpController,
@@ -193,6 +214,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 24),
                   FilledButton.icon(
+                    key: const ValueKey('settings-save'),
                     onPressed: _saving ? null : _saveSettings,
                     icon: _saving
                         ? const SizedBox(

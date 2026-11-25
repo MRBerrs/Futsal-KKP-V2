@@ -6,12 +6,6 @@ namespace App\Controllers;
 use App\Auth\AuthService;
 use App\Core\ApiResponse;
 use App\Core\Database;
-use App\Core\Request;
-use App\Services\NotificationService;
-use App\Services\OperationalSettingsService;
-
-use DateTime;
-use PDOException;
 
 final class PaymentProofController
 {
@@ -65,6 +59,7 @@ final class PaymentProofController
         header('Content-Type: ' . $contentTypes[$matches[1]]);
         header('Content-Length: ' . (string)filesize($filePath));
         header('Content-Disposition: inline; filename="' . $filename . '"');
+        header('Cache-Control: private, no-store');
         header('X-Content-Type-Options: nosniff');
         readfile($filePath);
         exit;

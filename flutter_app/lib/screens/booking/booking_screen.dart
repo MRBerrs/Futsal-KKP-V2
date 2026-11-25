@@ -56,21 +56,55 @@ class _BookingScreenState extends State<BookingScreen> {
 
   Future<List<Map<String, dynamic>>> _loadOptions(String endpoint) async {
     final response = await _api.request(endpoint);
-    return List<Map<String, dynamic>>.from(
-      (response['data'] as List)
-          .map((item) => Map<String, dynamic>.from(item as Map)),
-    );
+    final data = response['data'];
+    if (data is! List) {
+      throw const FormatException('Format data pilihan booking tidak valid');
+    }
+    return data
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
   }
 
+  bool _isMemberActive(Map<String, dynamic> item) =>
+      item['aktif'] == null ||
+      item['aktif'] == true ||
+      item['aktif'] == 1 ||
+      item['aktif']?.toString() == '1';
+
+  bool _isFieldActive(Map<String, dynamic> item) =>
+      (item['status']?.toString().toLowerCase() ?? 'aktif') == 'aktif';
+
   Future<void> _addBooking() async {
-    final members = await _loadOptions('members.php');
-    final fields = await _loadOptions('lapangan.php');
-    final schedules = await _loadOptions('jadwal.php');
+    late final List<Map<String, dynamic>> members;
+    late final List<Map<String, dynamic>> fields;
+    late final List<Map<String, dynamic>> schedules;
+    try {
+      final options = await Future.wait([
+        _loadOptions('members.php'),
+        _loadOptions('lapangan.php'),
+        _loadOptions('jadwal.php'),
+      ]);
+      members = options[0].where(_isMemberActive).toList();
+      fields = options[1].where(_isFieldActive).toList();
+      schedules = options[2];
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+      return;
+    }
     if (!mounted) return;
     if (members.isEmpty || fields.isEmpty || schedules.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content: Text('Member, lapangan, dan jadwal harus tersedia')),
+          content: Text(
+            'Tambahkan member aktif, lapangan aktif, dan jadwal sebelum membuat booking.',
+          ),
+        ),
       );
       return;
     }
@@ -370,17 +404,7 @@ class _BookingScreenState extends State<BookingScreen> {
                                   IconButton(
                                     tooltip: 'Cetak faktur booking',
                                     visualDensity: VisualDensity.compact,
-                                    onPressed: () =>
-                                        PrintService.previewInvoice({
-                                      'kode_booking': booking.code,
-                                      'nama_member': booking.memberName,
-                                      'nama_lapangan': booking.fieldName,
-                                      'tanggal_main': booking.date,
-                                      'jam_mulai': booking.startTime,
-                                      'jam_selesai': booking.endTime,
-                                      'status': booking.status,
-                                      'total_harga': booking.totalPrice,
-                                    }),
+                                    onPressed: () => _printInvoice(booking),
                                     icon: const Icon(Icons.print_outlined),
                                   ),
                                 ],
@@ -419,5 +443,28 @@ class _BookingScreenState extends State<BookingScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _printInvoice(Booking booking) async {
+    try {
+      await PrintService.previewInvoice({
+        'kode_booking': booking.code,
+        'nama_member': booking.memberName,
+        'nama_lapangan': booking.fieldName,
+        'tanggal_main': booking.date,
+        'jam_mulai': booking.startTime,
+        'jam_selesai': booking.endTime,
+        'durasi_jam': booking.duration,
+        'status': booking.status,
+        'total_harga': booking.totalPrice,
+      });
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+    }
   }
 }

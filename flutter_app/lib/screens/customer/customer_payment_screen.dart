@@ -20,10 +20,12 @@ class _CustomerPaymentScreenState extends State<CustomerPaymentScreen> {
   final _repository = PaymentRepository();
   final _api = ApiClient();
   String _method = 'transfer';
-  XFile? _proof;
+  Uint8List? _proofBytes;
+  String? _proofName;
   double? _minimumDpPercent;
   String? _paymentInfo;
   bool _payFullAmount = true;
+  bool _pickingProof = false;
 
   @override
   void initState() {
@@ -68,12 +70,43 @@ class _CustomerPaymentScreenState extends State<CustomerPaymentScreen> {
   bool _saving = false;
 
   Future<void> _pickProof() async {
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 80,
-      maxWidth: 1600,
-    );
-    if (picked != null && mounted) setState(() => _proof = picked);
+    if (_pickingProof || _saving) return;
+    setState(() => _pickingProof = true);
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 80,
+        maxWidth: 1600,
+      );
+      if (picked == null) return;
+
+      // ImagePicker menyimpan hasil sementara di cache Android. Baca saat
+      // hasil picker masih tersedia; jangan simpan path untuk dibuka belakangan.
+      final bytes = await picked.readAsBytes();
+      if (bytes.isEmpty) {
+        throw StateError('File bukti pembayaran kosong.');
+      }
+      if (bytes.length > 5 * 1024 * 1024) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content:
+              Text('Ukuran bukti maksimal 5 MB. Pilih foto yang lebih kecil.'),
+        ));
+        return;
+      }
+      if (!mounted) return;
+      setState(() {
+        _proofBytes = bytes;
+        _proofName = picked.name;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Foto bukti tidak dapat dibaca. Silakan pilih ulang.'),
+      ));
+    } finally {
+      if (mounted) setState(() => _pickingProof = false);
+    }
   }
 
   Future<void> _submit() async {
@@ -83,20 +116,20 @@ class _CustomerPaymentScreenState extends State<CustomerPaymentScreen> {
           const SnackBar(content: Text('Jumlah pembayaran tidak valid')));
       return;
     }
-    if (_proof == null) {
+    final proofBytes = _proofBytes;
+    if (proofBytes == null) {
       ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Unggah bukti transfer atau QRIS')));
       return;
     }
     setState(() => _saving = true);
     try {
-      final proof = _proof;
       await _repository.submitCustomerPayment(
         bookingId: widget.booking.id,
         amount: amount,
         method: _method,
-        fileBytes: proof == null ? null : await proof.readAsBytes(),
-        fileName: proof?.name,
+        fileBytes: proofBytes,
+        fileName: _proofName ?? 'bukti-pembayaran.jpg',
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -225,25 +258,23 @@ class _CustomerPaymentScreenState extends State<CustomerPaymentScreen> {
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 16),
           OutlinedButton.icon(
-              onPressed: _pickProof,
-              icon: const Icon(Icons.upload_file),
-              label: Text(
-                  _proof == null ? 'Upload bukti pembayaran' : _proof!.name)),
-          if (_proof != null) ...[
+              onPressed: _pickingProof || _saving ? null : _pickProof,
+              icon: _pickingProof
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.upload_file),
+              label: Text(_pickingProof
+                  ? 'Memproses bukti...'
+                  : _proofName ?? 'Upload bukti pembayaran')),
+          if (_proofBytes != null) ...[
             const SizedBox(height: 10),
             SizedBox(
               height: 180,
-              child: FutureBuilder<List<int>>(
-                future: _proof!.readAsBytes(),
-                builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  return Image.memory(
-                    Uint8List.fromList(snapshot.data!),
-                    fit: BoxFit.contain,
-                  );
-                },
+              child: Image.memory(
+                _proofBytes!,
+                fit: BoxFit.contain,
               ),
             ),
           ],

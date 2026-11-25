@@ -10,7 +10,8 @@ Target rilis: production. Status saat ini: **NO-GO** sampai semua blocker bertan
 - [ ] Buat keystore release dan `flutter_app/android/key.properties` dengan `storeFile`, `storePassword`, `keyAlias`, dan `keyPassword`. Simpan cadangan aman di luar komputer build. Jangan commit file atau kirim kredensial ke chat.
 - [ ] Siapkan PHP production dengan `pdo_mysql` dan `fileinfo`, serta MySQL versi yang mendukung sintaks skema/migration.
 - [ ] Buat user database khusus production dengan password kuat dan hak minimum. Set `FUTSAL_DB_HOST`, `FUTSAL_DB_NAME`, `FUTSAL_DB_USER`, `FUTSAL_DB_PASS` pada environment PHP.
-- [ ] Pastikan akun admin awal dibuat dengan password unik; jangan memakai kredensial demo. Nonaktifkan/hapus akun demo dan data demo sebelum menerima transaksi nyata.
+- [ ] Set `FUTSAL_APP_ENV=production` dan isi `FUTSAL_CORS_ORIGINS` hanya dengan origin web resmi yang dipakai (jika Flutter Web digunakan).
+- [ ] Buat akun Admin production dengan `php api/cli/create_admin.php` dan password unik; jangan impor seed demo atau memakai kredensial demo. Nonaktifkan akun demo jika pernah diimpor.
 - [ ] Backup database sebelum migration, jalankan migration yang belum diterapkan satu kali sesuai urutan, lalu verifikasi skema.
 - [ ] Beri izin tulis hanya pada `api/uploads/payments/`; pastikan web server menolak akses langsung ke `/uploads/` (aturan Apache sudah disertakan; server lain perlu aturan setara). Endpoint `payment_proof.php` hanya melayani admin atau pemilik booking.
 - [ ] Uji login, booking bentrok, upload pembayaran, persetujuan/penolakan, pembatalan, laporan, dan cetak dari aplikasi release di jaringan target.
@@ -19,11 +20,12 @@ Target rilis: production. Status saat ini: **NO-GO** sampai semua blocker bertan
 ## Sudah disiapkan di repository
 
 - Database API dapat dikonfigurasi melalui environment server dan detail koneksi gagal tidak dikirim ke klien.
+- Percobaan login dibatasi per kombinasi alamat jaringan dan identitas; origin CORS dibatasi ke allowlist dan konfigurasi DB production menolak user `root` atau password kosong.
 - URL API tidak lagi memiliki default IP lokal; konfigurasi terlupa menghasilkan pesan yang jelas saat request.
 - HTTP cleartext hanya diizinkan untuk build Android debug; build release memakai kebijakan HTTPS Android.
 - Release Android tidak lagi memakai debug signing key dan membaca signing values dari `android/key.properties`.
 - File keystore lokal, konfigurasi environment, upload runtime, dan output build dikecualikan dari Git.
-- README root dan dokumentasi endpoint API menjelaskan susunan project dan alur setup.
+- Dokumentasi project dan endpoint API menjelaskan susunan project dan alur setup.
 
 ## Validasi teknis sebelum serah rilis
 

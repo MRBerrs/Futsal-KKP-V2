@@ -16,7 +16,7 @@ CREATE TABLE users (
   aktif TINYINT(1) NOT NULL DEFAULT 1,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE api_tokens (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -25,7 +25,15 @@ CREATE TABLE api_tokens (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   expires_at DATETIME NULL,
   CONSTRAINT fk_token_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE login_attempts (
+  key_hash CHAR(64) NOT NULL PRIMARY KEY,
+  failed_attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  window_started_at DATETIME NOT NULL,
+  blocked_until DATETIME NULL,
+  INDEX idx_login_attempt_window (window_started_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE members (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -39,7 +47,7 @@ CREATE TABLE members (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_member_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE lapangan (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -52,7 +60,7 @@ CREATE TABLE lapangan (
   status ENUM('aktif', 'nonaktif') NOT NULL DEFAULT 'aktif',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE jadwal (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -62,7 +70,7 @@ CREATE TABLE jadwal (
   harga_override DECIMAL(12, 2) NULL,
   aktif TINYINT(1) NOT NULL DEFAULT 1,
   UNIQUE KEY uq_jadwal_hari_jam (hari, jam_mulai, jam_selesai)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE booking (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -87,8 +95,9 @@ CREATE TABLE booking (
   CONSTRAINT fk_booking_lapangan FOREIGN KEY (lapangan_id) REFERENCES lapangan(id),
   CONSTRAINT fk_booking_jadwal FOREIGN KEY (jadwal_id) REFERENCES jadwal(id),
   CONSTRAINT fk_booking_user FOREIGN KEY (dibuat_oleh) REFERENCES users(id)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Satu booking dapat memiliki banyak pembayaran (DP, pelunasan, atau percobaan ulang).
 CREATE TABLE pembayaran (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   booking_id INT UNSIGNED NOT NULL,
@@ -103,13 +112,12 @@ CREATE TABLE pembayaran (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_pembayaran_booking_status (booking_id, status_verifikasi),
+  INDEX idx_pembayaran_created_at (created_at),
   CONSTRAINT fk_pembayaran_booking FOREIGN KEY (booking_id) REFERENCES booking(id),
   CONSTRAINT fk_pembayaran_user FOREIGN KEY (dicatat_oleh) REFERENCES users(id)
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Akun admin/password demo hanya untuk lokal. Ganti password segera setelah deploy production.
-INSERT INTO users (username, password_hash, nama, email, role)
-VALUES ('admin', '$2y$12$52G2fB4LMeP3r63aidQRfuCTBqbdNwIertuPw0cCRzxFynByRQGIK', 'Administrator', 'admin@gmail.com', 'admin');
+-- Tidak ada akun admin bawaan. Buat akun pertama melalui `php api/cli/create_admin.php`.
 
 INSERT INTO lapangan (kode, nama, deskripsi, fasilitas, harga_per_jam) VALUES
   ('LAP-001', 'Lapangan 1', 'Lapangan futsal sintetis', 'Lampu malam, toilet, parkir', 170000),
@@ -126,7 +134,24 @@ CREATE TABLE notifications (
   INDEX idx_notif_user_read (user_id, dibaca),
   CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_notification_booking FOREIGN KEY (booking_id) REFERENCES booking(id) ON DELETE SET NULL
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE app_feedback (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NULL,
+  kategori ENUM('bug', 'saran', 'keluhan', 'lainnya') NOT NULL,
+  judul VARCHAR(100) NOT NULL,
+  pesan TEXT NOT NULL,
+  status ENUM('baru', 'diproses', 'selesai') NOT NULL DEFAULT 'baru',
+  tanggapan_admin TEXT NULL,
+  dijawab_oleh INT UNSIGNED NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_feedback_user_created (user_id, created_at),
+  INDEX idx_feedback_status_created (status, created_at),
+  CONSTRAINT fk_feedback_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  CONSTRAINT fk_feedback_admin FOREIGN KEY (dijawab_oleh) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE operational_settings (
   id TINYINT UNSIGNED PRIMARY KEY,
@@ -138,7 +163,7 @@ CREATE TABLE operational_settings (
   minimal_dp DECIMAL(5, 2) NOT NULL DEFAULT 50.00,
   info_pembayaran TEXT NULL,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO operational_settings (id, nama_usaha, jam_buka, jam_tutup, aturan_pembatalan)
 VALUES (1, 'Jaya Raya Futsal Academy', NULL, NULL, 'Pembatalan dilakukan sebelum jadwal bermain dimulai.');

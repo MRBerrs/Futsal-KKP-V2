@@ -24,4 +24,44 @@ final class NotificationService
             'pesan' => $message,
         ]);
     }
+
+    /** Notify active operational users without coupling controllers to user lookup. */
+    public static function createForRoles(
+        array $roles,
+        string $title,
+        string $message,
+        ?int $bookingId = null,
+        ?int $exceptUserId = null,
+    ): void {
+        $roles = array_values(array_unique(array_filter(
+            $roles,
+            static fn($role): bool => is_string($role) && $role !== '',
+        )));
+        if ($roles === []) {
+            return;
+        }
+
+        $parameters = [];
+        $placeholders = [];
+        foreach ($roles as $index => $role) {
+            $key = 'role_' . $index;
+            $placeholders[] = ':' . $key;
+            $parameters[$key] = $role;
+        }
+        if ($exceptUserId !== null) {
+            $parameters['except_user_id'] = $exceptUserId;
+        }
+
+        $query = 'SELECT id FROM users WHERE aktif = 1 AND role IN (' .
+            implode(', ', $placeholders) . ')';
+        if ($exceptUserId !== null) {
+            $query .= ' AND id <> :except_user_id';
+        }
+
+        $statement = Database::connection()->prepare($query);
+        $statement->execute($parameters);
+        foreach ($statement->fetchAll(\PDO::FETCH_COLUMN) as $userId) {
+            self::create((int)$userId, $title, $message, $bookingId);
+        }
+    }
 }

@@ -146,27 +146,70 @@ class _LaporanScreenState extends State<LaporanScreen> {
       appBar: AppBar(
         title: const Text('Laporan'),
         actions: [
-          IconButton(
-            tooltip: 'Cetak laporan booking',
-            onPressed: _printBookings,
-            icon: const Icon(Icons.receipt_long_outlined),
-          ),
-          IconButton(
-            tooltip: 'Cetak laporan pendapatan',
-            onPressed: _printRevenue,
-            icon: const Icon(Icons.print_outlined),
-          ),
           PopupMenuButton<String>(
-            tooltip: 'Laporan lainnya',
+            tooltip: 'Cetak laporan',
+            icon: const Icon(Icons.print_outlined),
             onSelected: (value) {
-              if (value == 'pelanggan') _printCustomerReport();
-              if (value == 'pembayaran') _printPaymentReport();
+              switch (value) {
+                case 'booking':
+                  _printBookings();
+                  break;
+                case 'pendapatan':
+                  _printRevenue();
+                  break;
+                case 'pelanggan':
+                  _printCustomerReport();
+                  break;
+                case 'pembayaran':
+                  _printPaymentReport();
+                  break;
+              }
             },
             itemBuilder: (_) => const [
               PopupMenuItem(
-                  value: 'pelanggan', child: Text('Laporan pelanggan')),
+                value: 'booking',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.print_outlined, size: 18),
+                    SizedBox(width: 10),
+                    Text('Laporan booking'),
+                  ],
+                ),
+              ),
               PopupMenuItem(
-                  value: 'pembayaran', child: Text('Laporan pembayaran')),
+                value: 'pendapatan',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.print_outlined, size: 18),
+                    SizedBox(width: 10),
+                    Text('Laporan pendapatan'),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'pelanggan',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.print_outlined, size: 18),
+                    SizedBox(width: 10),
+                    Text('Laporan pelanggan'),
+                  ],
+                ),
+              ),
+              PopupMenuItem(
+                value: 'pembayaran',
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.print_outlined, size: 18),
+                    SizedBox(width: 10),
+                    Text('Laporan pembayaran'),
+                  ],
+                ),
+              ),
             ],
           ),
           IconButton(onPressed: _reload, icon: const Icon(Icons.refresh)),

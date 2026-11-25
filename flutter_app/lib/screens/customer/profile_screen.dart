@@ -17,6 +17,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _email = TextEditingController();
   bool _loading = true;
   bool _saving = false;
+  String? _loadError;
 
   @override
   void initState() {
@@ -30,6 +31,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _name.text = profile.name;
       _phone.text = profile.phone ?? '';
       _email.text = profile.email ?? '';
+      _loadError = null;
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loadError = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -72,53 +80,86 @@ class _ProfileScreenState extends State<ProfileScreen> {
       appBar: AppBar(title: const Text('Profil Saya')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  TextFormField(
-                      controller: _name,
-                      decoration: const InputDecoration(
-                          labelText: 'Nama lengkap',
-                          border: OutlineInputBorder()),
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                              ? 'Nama wajib diisi'
-                              : null),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                      controller: _phone,
-                      decoration: const InputDecoration(
-                          labelText: 'Nomor telepon',
-                          border: OutlineInputBorder()),
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                              ? 'Nomor telepon wajib diisi'
-                              : null),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _email,
-                    decoration: const InputDecoration(labelText: 'Email'),
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    validator: (value) {
-                      final email = value?.trim() ?? '';
-                      if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-                          .hasMatch(email)) {
-                        return 'Masukkan alamat email yang valid';
-                      }
-                      return null;
-                    },
+          : _loadError != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.person_off_outlined, size: 48),
+                        const SizedBox(height: 12),
+                        Text(_loadError!, textAlign: TextAlign.center),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              _loading = true;
+                              _loadError = null;
+                            });
+                            _loadProfile();
+                          },
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Coba lagi'),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                      onPressed: _saving ? null : _save,
-                      child:
-                          Text(_saving ? 'Menyimpan...' : 'Simpan Perubahan')),
-                ],
-              ),
-            ),
+                )
+              : Form(
+                  key: _formKey,
+                  child: ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      TextFormField(
+                          controller: _name,
+                          decoration: const InputDecoration(
+                              labelText: 'Nama lengkap',
+                              border: OutlineInputBorder()),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                                  ? 'Nama wajib diisi'
+                                  : value.trim().length > 100
+                                      ? 'Nama maksimal 100 karakter'
+                                      : null),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                          controller: _phone,
+                          decoration: const InputDecoration(
+                              labelText: 'Nomor telepon',
+                              border: OutlineInputBorder()),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                                  ? 'Nomor telepon wajib diisi'
+                                  : value.trim().length > 30
+                                      ? 'Nomor telepon maksimal 30 karakter'
+                                      : null),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _email,
+                        decoration: const InputDecoration(labelText: 'Email'),
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
+                        validator: (value) {
+                          final email = value?.trim() ?? '';
+                          if (email.length > 120) {
+                            return 'Email maksimal 120 karakter';
+                          }
+                          if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                              .hasMatch(email)) {
+                            return 'Masukkan alamat email yang valid';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                          onPressed: _saving ? null : _save,
+                          child: Text(
+                              _saving ? 'Menyimpan...' : 'Simpan Perubahan')),
+                    ],
+                  ),
+                ),
     );
   }
 }

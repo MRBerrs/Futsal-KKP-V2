@@ -7,6 +7,10 @@ USE futsal_booking;
 -- Password kedua akun: DemoFutsal123!
 -- Semua email memakai pola username@gmail.com.
 
+-- Akun demo lokal saja. Jangan impor seed ini ke production.
+INSERT IGNORE INTO users (username, password_hash, nama, email, role)
+VALUES ('admin', '$2y$12$52G2fB4LMeP3r63aidQRfuCTBqbdNwIertuPw0cCRzxFynByRQGIK', 'Administrator Demo', 'admin@gmail.com', 'admin');
+
 UPDATE lapangan
 SET harga_per_jam = 170000;
 
@@ -84,7 +88,7 @@ SELECT
   l.harga_per_jam, 'pending', 'online', u.id,
   'Dummy booking pending'
 FROM members m
-INNER JOIN users u ON u.id = m.user_id AND u.username = 'belaapenliben'
+INNER JOIN users u ON u.id = m.user_id AND u.username = 'dummy_bela'
 INNER JOIN lapangan l ON l.kode = 'LAP-002'
 INNER JOIN jadwal j ON j.hari = 'semua' AND j.jam_mulai = '10:00:00'
 WHERE m.kode_member = 'MBR-DEMO-002'
@@ -99,7 +103,7 @@ SELECT
   l.harga_per_jam, 'selesai', 'walk_in', u.id,
   'Dummy booking selesai'
 FROM members m
-INNER JOIN users u ON u.id = m.user_id AND u.username = 'AndiHermawan'
+INNER JOIN users u ON u.id = m.user_id AND u.username = 'dummy_andi'
 INNER JOIN lapangan l ON l.kode = 'LAP-002'
 INNER JOIN jadwal j ON j.hari = 'semua' AND j.jam_mulai = '18:00:00'
 WHERE m.kode_member = 'MBR-DEMO-001'

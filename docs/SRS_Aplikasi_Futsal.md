@@ -124,7 +124,7 @@ Role Petugas Lapangan terpisah belum tersedia pada implementasi saat ini.
 ### 5.1 Alur Login
 
 1. User membuka aplikasi.
-2. User mengisi username dan password.
+2. User mengisi username atau email dan password.
 3. User menekan tombol masuk.
 4. Flutter mengirim data login ke PHP API.
 5. PHP memvalidasi data ke MySQL.
@@ -132,45 +132,44 @@ Role Petugas Lapangan terpisah belum tersedia pada implementasi saat ini.
 7. Flutter menampilkan dashboard sesuai role.
 8. Jika data salah, sistem menampilkan pesan login gagal.
 
+Beranda menampilkan sapaan pengguna, kartu informasi operasional, akses cepat, dan navigasi yang menyesuaikan role. Admin dapat membuka data member, lapangan, pembayaran, serta jadwal; staff berfokus pada jadwal; customer dapat mencari lapangan, membuka booking, dan mengelola profil.
+
 ### 5.2 Alur Booking
 
-1. Admin membuka menu booking.
-2. Admin memilih tanggal bermain.
-3. Sistem menampilkan lapangan dan slot waktu.
-4. Admin memilih member.
-5. Admin memilih lapangan dan jadwal.
-6. Sistem memeriksa ketersediaan slot.
-7. Jika slot telah dipesan, sistem menolak booking.
-8. Jika slot tersedia, sistem menghitung total harga.
-9. Admin menyimpan booking.
-10. Sistem membuat kode booking dan menyimpan data dengan status `pending`.
+1. Customer memilih lapangan, tanggal, slot, dan durasi; Admin juga dapat membuat booking manual untuk member.
+2. Sistem menampilkan ketersediaan dan menonaktifkan slot terpesan atau jam yang telah lewat.
+3. API memeriksa ulang bentrok rentang waktu di dalam transaksi.
+4. Jika slot sudah diambil request lain, API mengembalikan konflik; aplikasi mengosongkan pilihan dan memuat ulang jadwal.
+5. Jika slot tersedia, API menghitung total harga, menyimpan booking `pending`, dan mengembalikan kode booking.
+6. Customer diteruskan ke layar pembayaran; Admin melihat booking pada daftar booking.
 
 ### 5.3 Alur Pembayaran
 
-1. Admin membuka menu pembayaran.
-2. Admin memilih booking.
-3. Sistem menampilkan total harga.
-4. Admin mengisi jumlah pembayaran.
-5. Admin memilih metode pembayaran.
-6. Sistem menentukan status `belum_bayar`, `dp`, atau `lunas`.
-7. Admin menyimpan data pembayaran.
-8. Sistem menyimpan transaksi pembayaran.
+1. Customer membuka booking dan memilih DP atau bayar penuh serta Transfer atau QRIS.
+2. Customer membayar di luar aplikasi dan mengunggah bukti pembayaran.
+3. API menyimpan pembayaran sebagai `pending`; Admin dapat pula mencatat transaksi tunai.
+4. Admin memeriksa bukti, lalu menyetujui atau menolak dengan alasan.
+5. Customer melihat status verifikasi terbaru dan alasan penolakan jika ada.
+6. Penolakan dapat diikuti pengiriman pembayaran baru; catatan lama tetap menjadi histori.
+7. Status total booking dihitung dari pembayaran yang telah disetujui: `belum_bayar`, `dp`, atau `lunas`.
 
 ### 5.4 Alur Booking Customer
 
 1. Customer mendaftar atau login.
 2. Customer memilih lapangan, tanggal, jadwal mulai, dan durasi.
-3. Sistem memeriksa rentang waktu terhadap booking aktif lain.
-4. Jika tersedia, sistem menghitung harga dan membuat booking `pending`.
-5. Customer melihat kode booking dan statusnya pada riwayat booking.
+3. Sistem memeriksa ketersediaan slot dan menampilkan status kosong, penuh, atau gagal dimuat.
+4. API memeriksa ulang bentrok rentang waktu ketika booking dikirim.
+5. Jika ada bentrok, aplikasi menghapus pilihan lama, menampilkan pesan, dan memuat ulang jadwal.
+6. Jika tersedia, sistem membuat booking `pending` dan langsung membuka layar pembayaran.
 
 ### 5.5 Alur Pembayaran Customer
 
-1. Customer memilih booking dan mengisi jumlah pembayaran.
-2. Untuk transfer/QRIS, customer mengunggah bukti pembayaran.
-3. Sistem menyimpan pembayaran dengan status verifikasi `pending`.
-4. Admin membuka bukti melalui akses terautentikasi, lalu menyetujui atau menolak pembayaran.
-5. Sistem memperbarui status dan mengirim notifikasi kepada customer.
+1. Customer memilih nominal DP/lunas dan metode transfer/QRIS.
+2. Customer menyelesaikan pembayaran di luar aplikasi, kemudian mengunggah bukti.
+3. API menyimpan pembayaran dengan status verifikasi `pending` setelah memvalidasi sisa tagihan dan bukti.
+4. Admin membuka bukti melalui endpoint terautentikasi, lalu menyetujui atau menolak dengan alasan.
+5. Status penolakan dan catatan Admin tampil di Booking Saya; customer dapat mengirim pembayaran baru.
+6. Status total bayar dihitung dari jumlah pembayaran yang telah disetujui.
 
 ### 5.6 Alur Laporan
 

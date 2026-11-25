@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -78,9 +80,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
               controller: _nameController,
               decoration: const InputDecoration(
                   labelText: 'Nama lengkap', border: OutlineInputBorder()),
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Nama wajib diisi'
-                  : null,
+              validator: (value) {
+                final name = value?.trim() ?? '';
+                if (name.isEmpty) return 'Nama wajib diisi';
+                if (name.length > 100) return 'Nama maksimal 100 karakter';
+                return null;
+              },
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -88,19 +93,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
               keyboardType: TextInputType.phone,
               decoration: const InputDecoration(
                   labelText: 'Nomor telepon', border: OutlineInputBorder()),
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Nomor telepon wajib diisi'
-                  : null,
+              validator: (value) {
+                final phone = value?.trim() ?? '';
+                if (phone.isEmpty) return 'Nomor telepon wajib diisi';
+                if (phone.length > 30) {
+                  return 'Nomor telepon maksimal 30 karakter';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                helperText: 'Email wajib; bisa dipakai untuk login.',
+              ),
               validator: (value) {
                 final email = value?.trim() ?? '';
                 if (email.isEmpty) return 'Email wajib diisi';
+                if (email.length > 120) return 'Email maksimal 120 karakter';
                 if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
                   return 'Masukkan alamat email yang valid';
                 }
@@ -111,10 +125,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
             TextFormField(
               controller: _usernameController,
               decoration: const InputDecoration(
-                  labelText: 'Username', border: OutlineInputBorder()),
-              validator: (value) => value == null || value.trim().length < 4
-                  ? 'Username minimal 4 karakter'
-                  : null,
+                labelText: 'Username',
+                helperText: 'Login bisa memakai username atau email.',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                final username = value?.trim() ?? '';
+                if (!RegExp(r'^[A-Za-z0-9._-]{4,50}$').hasMatch(username)) {
+                  return 'Username 4-50 karakter; gunakan huruf, angka, titik, _ atau -';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -122,9 +143,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
               obscureText: true,
               decoration: const InputDecoration(
                   labelText: 'Password', border: OutlineInputBorder()),
-              validator: (value) => value == null || value.length < 8
-                  ? 'Password minimal 8 karakter'
-                  : null,
+              validator: (value) {
+                final password = value ?? '';
+                final passwordBytes = utf8.encode(password).length;
+                if (passwordBytes < 8) return 'Password minimal 8 byte';
+                if (passwordBytes > 72) return 'Password maksimal 72 byte';
+                return null;
+              },
             ),
             const SizedBox(height: 14),
             TextFormField(

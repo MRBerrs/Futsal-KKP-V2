@@ -6,12 +6,7 @@ namespace App\Controllers;
 use App\Auth\AuthService;
 use App\Core\ApiResponse;
 use App\Core\Database;
-use App\Core\Request;
-use App\Services\NotificationService;
-use App\Services\OperationalSettingsService;
-
 use DateTime;
-use PDOException;
 
 final class ReportController
 {
@@ -24,6 +19,17 @@ final class ReportController
 
         $from = $_GET['dari'] ?? date('Y-m-01');
         $to = $_GET['sampai'] ?? date('Y-m-d');
+        if (!is_string($from) || !is_string($to) ||
+            strlen($from) !== 10 || strlen($to) !== 10) {
+            ApiResponse::json(false, 'Periode laporan tidak valid', null, 422);
+        }
+        $fromDate = DateTime::createFromFormat('!Y-m-d', $from);
+        $toDate = DateTime::createFromFormat('!Y-m-d', $to);
+        if (!$fromDate || !$toDate || $fromDate->format('Y-m-d') !== $from ||
+            $toDate->format('Y-m-d') !== $to || $from > $to ||
+            $fromDate->diff($toDate)->days > 3660) {
+            ApiResponse::json(false, 'Periode laporan tidak valid atau melebihi 10 tahun', null, 422);
+        }
 
         $bookingStatement = Database::connection()->prepare(
             "SELECT COUNT(*) AS total_booking,
@@ -39,7 +45,8 @@ final class ReportController
             "SELECT COUNT(*) AS total_transaksi,
                     COALESCE(SUM(jumlah), 0) AS total_pembayaran
              FROM pembayaran p INNER JOIN booking b ON b.id = p.booking_id
-             WHERE DATE(p.created_at) BETWEEN :dari AND :sampai
+             WHERE p.created_at >= :dari AND
+                   p.created_at < DATE_ADD(:sampai, INTERVAL 1 DAY)
                AND p.status_verifikasi = 'disetujui'"
         );
         $paymentStatement->execute(['dari' => $from, 'sampai' => $to]);

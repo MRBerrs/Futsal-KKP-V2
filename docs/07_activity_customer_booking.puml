@@ -1,0 +1,58 @@
+@startuml
+title Activity Diagram - Booking Customer dan Penanganan Slot
+
+|Customer|
+start
+:Pilih lapangan dan tanggal bermain;
+
+|Flutter App|
+:Minta daftar slot ke jadwal.php;
+if (Respons jadwal berhasil?) then (Tidak)
+  :Tampilkan pesan jadwal gagal dimuat;
+  :Sediakan tombol coba lagi;
+  stop
+else (Ya)
+  :Tampilkan slot dan status ketersediaan;
+endif
+
+if (Jadwal belum dikonfigurasi?) then (Ya)
+  :Tampilkan "Belum ada slot jadwal";
+  :Sediakan muat ulang dan pilih tanggal lain;
+  stop
+else (Tidak)
+endif
+
+if (Ada slot yang masih tersedia?) then (Tidak)
+  :Tampilkan "Tidak ada slot tersedia";
+  :Sediakan muat ulang dan pilih tanggal lain;
+  stop
+else (Ya)
+endif
+
+|Customer|
+:Pilih slot tersedia dan durasi;
+:Tekan Konfirmasi Booking;
+
+|Flutter App|
+:Kirim POST customer_booking.php;
+
+|PHP API|
+:Validasi akun, tanggal, lapangan, durasi, dan rentang waktu;
+if (Slot masih tersedia saat dicek ulang?) then (Tidak)
+  :Rollback transaksi dan kirim HTTP 409;
+  |Flutter App|
+  :Hapus slot pilihan yang sudah stale;
+  :Muat ulang jadwal terbaru;
+  :Tampilkan "Slot sudah tidak tersedia. Pilih slot lain.";
+  stop
+else (Ya)
+  :Simpan booking pending dan commit;
+  :Kirim kode booking dan total harga;
+endif
+
+|Flutter App|
+:Buka CustomerPaymentScreen;
+|Customer|
+:Lanjutkan ke pembayaran booking;
+stop
+@enduml

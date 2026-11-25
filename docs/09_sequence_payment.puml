@@ -1,0 +1,116 @@
+@startuml
+title Sequence Diagram - Upload dan Verifikasi Pembayaran
+autonumber
+
+actor Customer
+actor Admin
+participant "Aplikasi Bank / QRIS eksternal" as ExternalPayment
+participant "Flutter App" as Flutter
+participant "customer_payment.php" as CustomerRoute
+participant CustomerPaymentController as CustomerPayment
+participant AuthService as Auth
+participant "pembayaran.php" as PaymentRoute
+participant PaymentController as PaymentList
+participant "verifikasi_pembayaran.php" as VerifyRoute
+participant PaymentVerificationController as Verify
+participant "payment_proof.php" as ProofRoute
+participant PaymentProofController as Proof
+participant "my_bookings.php" as MyBookingsRoute
+participant CustomerBookingsController as MyBookings
+participant NotificationService as Notifications
+database "MySQL" as DB
+participant "Payment File Storage" as Files
+
+== Customer mengirim pembayaran ==
+Customer -> Flutter: Pilih nominal dan metode pembayaran
+Customer -> ExternalPayment: Selesaikan transfer / pembayaran QRIS
+ExternalPayment --> Customer: Bukti transaksi
+Customer -> Flutter: Unggah bukti transaksi
+Flutter -> CustomerRoute: POST multipart + Bearer token
+CustomerRoute -> CustomerPayment: handle()
+CustomerPayment -> Auth: requireRole(customer)
+Auth -> DB: Validasi token dan role
+DB --> Auth: User customer
+Auth --> CustomerPayment: Data user
+CustomerPayment -> DB: BEGIN
+CustomerPayment -> DB: SELECT booking milik customer FOR UPDATE
+DB --> CustomerPayment: Total tagihan/status booking
+CustomerPayment -> DB: Cek payment pending dan SUM pembayaran disetujui
+DB --> CustomerPayment: Status dan sisa tagihan
+
+alt Nominal/metode/bukti tidak valid atau masih ada payment pending
+  CustomerPayment -> DB: ROLLBACK
+  CustomerPayment --> CustomerRoute: HTTP 422 + pesan validasi
+  CustomerRoute --> Flutter: JSON gagal
+  Flutter --> Customer: Tampilkan pesan untuk diperbaiki
+else Pembayaran valid
+  CustomerPayment -> Files: Simpan file JPG/PNG/PDF
+  CustomerPayment -> DB: INSERT pembayaran status_verifikasi=pending
+  CustomerPayment -> Notifications: Buat notifikasi menunggu verifikasi
+  Notifications -> DB: INSERT notifications
+  CustomerPayment -> DB: COMMIT
+  CustomerPayment --> CustomerRoute: Berhasil, status pending
+  CustomerRoute --> Flutter: JSON berhasil
+  Flutter --> Customer: Tampilkan pembayaran menunggu Admin
+end
+
+== Admin memeriksa bukti ==
+Admin -> Flutter: Buka daftar Pembayaran
+Flutter -> PaymentRoute: GET pembayaran.php + Bearer token
+PaymentRoute -> PaymentList: handle()
+PaymentList -> Auth: requireRole(admin)
+PaymentList -> DB: Ambil pembayaran dan URL preview bukti
+DB --> PaymentList: Daftar pembayaran
+PaymentList --> PaymentRoute: Response JSON
+PaymentRoute --> Flutter: Daftar pembayaran
+Admin -> Flutter: Pilih bukti pembayaran
+Flutter -> ProofRoute: GET payment_proof.php?payment_id=...
+ProofRoute -> Proof: handle()
+Proof -> Auth: currentUser()
+Proof -> DB: Ambil path bukti pembayaran
+DB --> Proof: Metadata bukti
+Proof -> Proof: Izinkan Admin atau pemilik booking
+Proof --> Flutter: File bukti yang dilindungi autentikasi
+Flutter --> Admin: Tampilkan preview bukti
+
+Admin -> Flutter: Setujui atau tolak + alasan bila ditolak
+Flutter -> VerifyRoute: PUT verifikasi_pembayaran.php
+VerifyRoute -> Verify: handle()
+Verify -> Auth: requireRole(admin)
+Verify -> DB: Cari booking_id dari pembayaran
+DB --> Verify: booking_id
+Verify -> DB: BEGIN
+Verify -> DB: Kunci booking lalu pembayaran FOR UPDATE
+DB --> Verify: Status dan nilai pembayaran
+
+alt Disetujui dan total tidak melebihi tagihan
+  Verify -> DB: UPDATE pembayaran disetujui
+  Verify -> DB: UPDATE booking menjadi konfirmasi
+  Verify -> Notifications: Beri notifikasi disetujui
+  Notifications -> DB: INSERT notifications
+  Verify -> DB: COMMIT
+else Ditolak
+  Verify -> DB: UPDATE pembayaran ditolak + catatan Admin
+  Verify -> Notifications: Beri notifikasi penolakan
+  Notifications -> DB: INSERT notifications
+  Verify -> DB: COMMIT
+else Persetujuan akan melebihi tagihan
+  Verify -> DB: ROLLBACK
+  Verify --> VerifyRoute: HTTP 409 + konflik jumlah
+end
+
+== Customer melihat hasil terbaru ==
+Customer -> Flutter: Buka / refresh Booking Saya
+Flutter -> MyBookingsRoute: GET my_bookings.php + Bearer token
+MyBookingsRoute -> MyBookings: handle()
+MyBookings -> Auth: requireRole(customer)
+MyBookings -> DB: Query booking, total disetujui, dan pembayaran terakhir
+DB --> MyBookings: Status dan catatan Admin
+MyBookings --> MyBookingsRoute: Response JSON
+MyBookingsRoute --> Flutter: Data booking terbaru
+Flutter --> Customer: Tampilkan status sama dengan hasil Admin
+note over Customer,DB
+  Jika pembayaran ditolak, kirim ulang membuat baris pembayaran baru.
+  Baris lama tetap berstatus ditolak sebagai histori.
+end note
+@enduml

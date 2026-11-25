@@ -1,0 +1,35 @@
+@startuml
+title State Diagram - Booking dan Pembayaran
+state "Siklus Booking" as Booking {
+  [*] --> Pending : booking tersimpan
+  Pending --> Konfirmasi : pembayaran disetujui / admin konfirmasi
+  Pending --> Batal : batal oleh Admin atau Customer [memenuhi aturan]
+  Konfirmasi --> Selesai : waktu bermain berakhir
+  Konfirmasi --> Batal : pembatalan oleh Admin
+}
+
+state "Status Verifikasi per Pembayaran" as Verification {
+  [*] --> MenungguVerifikasi : customer mengirim bukti
+  [*] --> Disetujui : Admin mencatat pembayaran tunai
+  MenungguVerifikasi --> Disetujui : Admin menyetujui
+  MenungguVerifikasi --> Ditolak : Admin menolak + alasan
+}
+
+state "Total Pembayaran Booking" as Aggregate {
+  [*] --> BelumBayar : belum ada pembayaran disetujui
+  BelumBayar --> DP : jumlah disetujui > 0 dan < total tagihan
+  DP --> Lunas : jumlah disetujui >= total tagihan
+  BelumBayar --> Lunas : pembayaran disetujui penuh
+}
+
+note right of Verification
+  Status verifikasi melekat pada satu baris pembayaran.
+  Jika ditolak, customer mengirim ulang sebagai baris baru;
+  histori pembayaran yang ditolak tetap disimpan.
+end note
+
+note right of Aggregate
+  Status customer dihitung dari SUM pembayaran yang disetujui.
+  Pembayaran pending atau ditolak tidak menambah jumlah terbayar.
+end note
+@enduml

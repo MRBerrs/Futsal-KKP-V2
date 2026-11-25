@@ -12,8 +12,14 @@ Konfigurasi database dibaca dari environment PHP:
 | `FUTSAL_DB_NAME` | `futsal_booking` |
 | `FUTSAL_DB_USER` | `root` |
 | `FUTSAL_DB_PASS` | kosong |
+| `FUTSAL_APP_ENV` | `development` |
+| `FUTSAL_CORS_ORIGINS` | daftar origin localhost untuk Flutter Web lokal |
 
-Production harus memakai user database khusus dengan hak minimum, password kuat, dan HTTPS. Jangan menaruh kredensial production ke repository.
+Set `FUTSAL_APP_ENV=production` pada server production. API menolak konfigurasi database yang memakai `root` atau password kosong. Production harus memakai user database khusus dengan hak minimum, password kuat, HTTPS, dan origin web yang diizinkan di `FUTSAL_CORS_ORIGINS` (daftar URL lengkap dipisahkan koma, tanpa wildcard). Untuk Flutter Web lokal, localhost dengan port dinamis diizinkan hanya jika variable itu belum disetel. Aplikasi Android/iOS native tidak mengirim header `Origin`. Respons API ditandai `no-store` agar data profil dan transaksi tidak disimpan cache.
+
+Untuk database lama, jalankan migration yang belum diterapkan satu kali sesuai urutan. Migration `006_login_rate_limit.sql` menambahkan batas lima kegagalan login per kombinasi jaringan/identitas dalam 15 menit dan index waktu pembayaran; database baru sudah mendapat tabel serta index tersebut dari `futsal_booking.sql`.
+
+Schema fresh tidak lagi membuat akun admin default. Database lama yang pernah dibuat dari schema dengan akun `admin/admin` tetap menyimpan akun tersebut; buat Admin baru dengan password kuat, lalu nonaktifkan akun default lama sebelum production.
 
 ## Daftar endpoint
 
@@ -41,10 +47,15 @@ Semua URL relatif terhadap base URL API, misalnya `https://domain-anda/api`.
 | `verifikasi_pembayaran.php` | PUT | Admin |
 | `payment_proof.php?payment_id=<id>` | GET | Admin atau pemilik booking |
 | `notifications.php` | GET, PUT | Semua role terautentikasi |
+| `feedback.php` | GET | Semua role melihat masukan sendiri; Admin melihat seluruh masukan |
+| `feedback.php` | POST | Semua role terautentikasi; kirim kritik/saran |
+| `feedback.php` | PUT | Admin; tanggapi dan ubah status masukan |
 | `laporan.php` | GET | Admin |
 | `laporan_detail.php` | GET | Admin |
 
 Endpoint terautentikasi menerima header `Authorization: Bearer <token>`. Body JSON memakai `Content-Type: application/json`, kecuali upload pembayaran yang memakai `multipart/form-data`.
+
+Verifikasi pembayaran hanya dapat mengubah transaksi `pending` menjadi `disetujui` atau `ditolak`. Penolakan wajib menyertakan alasan. Customer melihat status verifikasi terakhir, alasan penolakan, dan dapat mengirim ulang pembayaran setelah transaksi ditolak. Pembayaran yang masih pending menghalangi pembayaran baru untuk booking yang sama; booking dengan pembayaran pending atau disetujui tidak dapat dibatalkan sebelum admin mengurusnya.
 
 ## Format respons
 
@@ -93,4 +104,4 @@ Booking berstatus `konfirmasi` otomatis menjadi `selesai` setelah waktu `jam_sel
 
 ## Catatan deployment
 
-Web server perlu PHP dengan `pdo_mysql`, `fileinfo`, dan izin tulis hanya pada folder upload bukti. Folder upload memuat aturan Apache untuk menolak akses langsung; endpoint `payment_proof.php` memeriksa admin atau kepemilikan booking sebelum mengirim file. Jika memakai Nginx atau server lain, pasang aturan setara agar `/uploads/` ditolak dari web. Checklist deployment lengkap ada di `../docs/PRODUCTION_READINESS.md`.
+Web server perlu PHP dengan `pdo_mysql`, `fileinfo`, dan izin tulis hanya pada folder upload bukti. Folder upload memuat aturan Apache untuk menolak akses langsung; endpoint `payment_proof.php` memeriksa admin atau kepemilikan booking sebelum mengirim file. Jika memakai Nginx atau server lain, pasang aturan setara agar `/uploads/` ditolak dari web. Checklist deployment lengkap ada di [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).

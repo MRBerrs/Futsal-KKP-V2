@@ -1,13 +1,66 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'api_connection_policy.dart';
+
 class ApiClient {
   static void Function()? onUnauthorized;
+  static void Function()? onServerUnavailable;
   static bool _handlingUnauthorized = false;
+  static bool _serverUnavailableNotified = false;
+
+  static const _serverUnavailableMessage =
+      'Server sedang tidak dapat dihubungi. Periksa koneksi internet atau hubungi Admin jR Futsal.';
+  static const _requestTimeout = Duration(seconds: 15);
+  static const _uploadTimeout = Duration(seconds: 45);
 
   static void resetUnauthorizedState() => _handlingUnauthorized = false;
+
+  static Exception _reportServerUnavailable() {
+    if (!_serverUnavailableNotified) {
+      _serverUnavailableNotified = true;
+      onServerUnavailable?.call();
+    }
+    return Exception(_serverUnavailableMessage);
+  }
+
+  static Exception _reportServerResponseError(int statusCode) => Exception(
+        'Server membalas dengan error HTTP $statusCode. Coba lagi atau hubungi Admin jR Futsal.',
+      );
+
+  static void _markServerAvailable() => _serverUnavailableNotified = false;
+
+  Future<T> _send<T>(
+    Future<T> Function() operation, {
+    Duration timeout = _requestTimeout,
+    String method = 'GET',
+  }) async {
+    var attempt = 0;
+    while (true) {
+      try {
+        final result = await operation().timeout(timeout);
+        _markServerAvailable();
+        return result;
+      } catch (error) {
+        if (ApiConnectionPolicy.shouldRetry(
+          error,
+          method: method,
+          attempt: attempt,
+        )) {
+          attempt++;
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+          continue;
+        }
+        if (ApiConnectionPolicy.isConnectionFailure(error)) {
+          throw _reportServerUnavailable();
+        }
+        rethrow;
+      }
+    }
+  }
 
   Future<void> _expireSession(SharedPreferences preferences) async {
     await preferences.clear();
@@ -50,34 +103,100 @@ class ApiClient {
     final preferences = await SharedPreferences.getInstance();
     final token = preferences.getString('token');
     final uri = endpointUri(endpoint);
-    final request = http.MultipartRequest('POST', uri);
-    request.headers.addAll(headers(token: token));
-    request.fields.addAll(fields);
-    if (fileBytes != null) {
-      request.files.add(http.MultipartFile.fromBytes(
-        fileField,
-        fileBytes,
-        filename: fileName ?? 'upload',
-      ));
-    } else if (filePath != null) {
-      request.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+    final response = await _send(
+      () async {
+        // Each retry needs a fresh MultipartRequest; send() finalizes the body.
+        final request = http.MultipartRequest('POST', uri);
+        request.headers.addAll(headers(token: token));
+        request.fields.addAll(fields);
+        if (fileBytes != null) {
+          request.files.add(http.MultipartFile.fromBytes(
+            fileField,
+            fileBytes,
+            filename: fileName ?? 'upload',
+          ));
+        } else if (filePath != null) {
+          request.files.add(
+            await http.MultipartFile.fromPath(fileField, filePath),
+          );
+        }
+        final streamed = await request.send();
+        return http.Response.fromStream(streamed);
+      },
+      timeout: _uploadTimeout,
+      method: 'POST',
+    );
+    if (response.statusCode >= 500) {
+      throw _reportServerResponseError(response.statusCode);
     }
-
-    final streamed = await request.send();
-    final response = await http.Response.fromStream(streamed);
     if (response.statusCode == 401 && token != null) {
       await _expireSession(preferences);
       throw Exception('Sesi login telah berakhir. Silakan masuk kembali.');
     }
-    final rawBody = response.body.trim();
-    if (rawBody.isEmpty) {
-      throw Exception('Response upload kosong (HTTP ${response.statusCode})');
-    }
-    final decoded = jsonDecode(rawBody) as Map<String, dynamic>;
+    final decoded = _decodeJsonResponse(response, operation: 'Upload');
     if (response.statusCode >= 400 || decoded['success'] != true) {
       throw Exception(decoded['message'] ?? 'Upload gagal');
     }
     return decoded;
+  }
+
+  Future<List<int>> download(
+    String endpoint, {
+    Map<String, String>? query,
+  }) async {
+    final preferences = await SharedPreferences.getInstance();
+    final token = preferences.getString('token');
+    final uri = endpointUri(endpoint).replace(queryParameters: query);
+    final response = await _send(
+      () => http.get(uri, headers: headers(token: token)),
+      method: 'GET',
+    );
+    if (response.statusCode >= 500) {
+      throw _reportServerResponseError(response.statusCode);
+    }
+    if (response.statusCode == 401 && token != null) {
+      await _expireSession(preferences);
+      throw Exception('Sesi login telah berakhir. Silakan masuk kembali.');
+    }
+    if (response.statusCode >= 400) {
+      final error = _decodeJsonResponse(response, operation: 'Unduh berkas');
+      throw Exception(error['message'] ?? 'Berkas gagal dimuat');
+    }
+
+    final contentType =
+        response.headers['content-type']?.split(';').first.trim().toLowerCase();
+    if (contentType != 'application/pdf' &&
+        contentType != 'image/jpeg' &&
+        contentType != 'image/png') {
+      final error = _decodeJsonResponse(response, operation: 'Unduh berkas');
+      throw Exception(error['message'] ?? 'Format berkas tidak didukung');
+    }
+    if (response.bodyBytes.isEmpty) {
+      throw Exception('Berkas bukti pembayaran kosong.');
+    }
+    return response.bodyBytes;
+  }
+
+  Map<String, dynamic> _decodeJsonResponse(
+    http.Response response, {
+    required String operation,
+  }) {
+    final rawBody = response.body.trim();
+    if (rawBody.isEmpty) {
+      throw Exception(
+          '$operation memberi response kosong (HTTP ${response.statusCode})');
+    }
+    try {
+      final decoded = jsonDecode(rawBody);
+      if (decoded is Map<String, dynamic>) return decoded;
+      throw const FormatException('Response bukan object JSON');
+    } on FormatException {
+      final preview =
+          rawBody.length > 240 ? rawBody.substring(0, 240) : rawBody;
+      throw Exception(
+        '$operation gagal: server memberi response bukan JSON (HTTP ${response.statusCode}). $preview',
+      );
+    }
   }
 
   Future<Map<String, dynamic>> request(
@@ -93,23 +212,26 @@ class ApiClient {
 
     late http.Response response;
     final encodedBody = body == null ? null : jsonEncode(body);
-    switch (method) {
-      case 'POST':
-        response = await http.post(
-          uri,
-          headers: requestHeaders,
-          body: encodedBody,
-        );
-        break;
-      case 'PUT':
-        response = await http.put(
-          uri,
-          headers: requestHeaders,
-          body: encodedBody,
-        );
-        break;
-      default:
-        response = await http.get(uri, headers: requestHeaders);
+    response = await _send(() async {
+      switch (method) {
+        case 'POST':
+          return http.post(
+            uri,
+            headers: requestHeaders,
+            body: encodedBody,
+          );
+        case 'PUT':
+          return http.put(
+            uri,
+            headers: requestHeaders,
+            body: encodedBody,
+          );
+        default:
+          return http.get(uri, headers: requestHeaders);
+      }
+    }, method: method);
+    if (response.statusCode >= 500) {
+      throw _reportServerResponseError(response.statusCode);
     }
 
     if (response.statusCode == 401 && token != null) {
@@ -117,27 +239,7 @@ class ApiClient {
       throw Exception('Sesi login telah berakhir. Silakan masuk kembali.');
     }
 
-    final rawBody = response.body.trim();
-    if (rawBody.isEmpty) {
-      throw Exception(
-        'Response API kosong (HTTP ${response.statusCode}). Periksa URL API dan error PHP.',
-      );
-    }
-
-    Map<String, dynamic> decoded;
-    try {
-      final json = jsonDecode(rawBody);
-      if (json is! Map<String, dynamic>) {
-        throw const FormatException('Response bukan object JSON');
-      }
-      decoded = json;
-    } on FormatException {
-      final preview =
-          rawBody.length > 300 ? rawBody.substring(0, 300) : rawBody;
-      throw Exception(
-        'Response API bukan JSON (HTTP ${response.statusCode}): $preview',
-      );
-    }
+    final decoded = _decodeJsonResponse(response, operation: 'Request API');
 
     if (response.statusCode >= 400 || decoded['success'] != true) {
       throw Exception(decoded['message'] ?? 'Request gagal');

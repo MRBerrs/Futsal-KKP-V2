@@ -4,15 +4,18 @@ import '../../models/app_notification.dart';
 import '../../repositories/notification_repository.dart';
 
 class NotificationScreen extends StatefulWidget {
-  const NotificationScreen({super.key});
+  const NotificationScreen({super.key, this.repository});
+
+  final NotificationRepository? repository;
 
   @override
   State<NotificationScreen> createState() => _NotificationScreenState();
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
-  final _repository = NotificationRepository();
+  late final _repository = widget.repository ?? NotificationRepository();
   late Future<List<AppNotification>> _future;
+  bool _updating = false;
 
   @override
   void initState() {
@@ -23,20 +26,53 @@ class _NotificationScreenState extends State<NotificationScreen> {
   Future<List<AppNotification>> _loadNotifications() =>
       _repository.getNotifications();
 
-  Future<void> _markRead(AppNotification item) async {
-    if (item.isRead) return;
-    await _repository.markAsRead(item.id);
+  void _reload() {
     setState(() {
       _future = _loadNotifications();
     });
   }
 
-  Future<void> _markAllRead() async {
-    await _repository.markAllAsRead();
-    if (mounted) {
+  String _errorMessage(Object error) =>
+      error.toString().replaceFirst('Exception: ', '');
+
+  void _showActionError(Object error) {
+    if (!mounted) return;
+    final message = _errorMessage(error);
+    if (message.contains('Server sedang tidak dapat dihubungi')) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  Future<void> _markRead(AppNotification item) async {
+    if (item.isRead || _updating) return;
+    setState(() => _updating = true);
+    try {
+      await _repository.markAsRead(item.id);
+      if (!mounted) return;
       setState(() {
         _future = _loadNotifications();
       });
+    } catch (error) {
+      _showActionError(error);
+    } finally {
+      if (mounted) setState(() => _updating = false);
+    }
+  }
+
+  Future<void> _markAllRead() async {
+    if (_updating) return;
+    setState(() => _updating = true);
+    try {
+      await _repository.markAllAsRead();
+      if (!mounted) return;
+      setState(() {
+        _future = _loadNotifications();
+      });
+    } catch (error) {
+      _showActionError(error);
+    } finally {
+      if (mounted) setState(() => _updating = false);
     }
   }
 
@@ -47,8 +83,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
         title: const Text('Notifikasi'),
         actions: [
           IconButton(
+            tooltip: 'Muat ulang notifikasi',
+            onPressed: _reload,
+            icon: const Icon(Icons.refresh),
+          ),
+          IconButton(
             tooltip: 'Tandai semua dibaca',
-            onPressed: _markAllRead,
+            onPressed: _updating ? null : _markAllRead,
             icon: const Icon(Icons.done_all),
           ),
         ],
@@ -60,8 +101,45 @@ class _NotificationScreenState extends State<NotificationScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
+            final message = _errorMessage(snapshot.error!);
+            final isConnectionError =
+                message.contains('Server sedang tidak dapat dihubungi');
+            final httpStatus =
+                RegExp(r'HTTP (\d{3})').firstMatch(message)?.group(1);
+            final isServerResponseError = httpStatus != null &&
+                (int.tryParse(httpStatus) ?? 0) >= 500;
             return Center(
-                child: Text('Gagal memuat notifikasi: ${snapshot.error}'));
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      isConnectionError
+                          ? Icons.cloud_off_outlined
+                          : Icons.notifications_off_outlined,
+                      size: 48,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      isConnectionError
+                          ? 'Koneksi ke server terputus. Periksa internet atau hubungi Admin.'
+                          : isServerResponseError
+                              ? 'Server menerima permintaan, tetapi gagal memuat notifikasi (HTTP $httpStatus). Coba lagi atau hubungi Admin.'
+                          : 'Notifikasi gagal dimuat. Silakan coba lagi.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _reload,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Coba lagi'),
+                    ),
+                  ],
+                ),
+              ),
+            );
           }
           final items = snapshot.data ?? [];
           if (items.isEmpty) {
@@ -75,7 +153,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
               final item = items[index];
               final unread = !item.isRead;
               return ListTile(
-                onTap: () => _markRead(item),
+                onTap: _updating ? null : () => _markRead(item),
                 tileColor: unread
                     ? Theme.of(context).colorScheme.surfaceContainerHighest
                     : null,

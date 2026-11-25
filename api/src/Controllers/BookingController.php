@@ -23,35 +23,62 @@ final class BookingController
 
         if ($method === 'GET') {
             $statement = Database::connection()->query(
-                'SELECT b.id, b.kode_booking, b.tanggal_main, b.durasi_jam,
+                "SELECT b.id, b.kode_booking, b.tanggal_main, b.durasi_jam,
                         b.total_harga, b.status, b.sumber,
                         m.nama AS nama_member, l.nama AS nama_lapangan,
-                        j.jam_mulai, j.jam_selesai
+                        j.jam_mulai, j.jam_selesai,
+                        COALESCE(paid.total_dibayar, 0) AS total_dibayar,
+                        COALESCE(pending.has_pending, 0) AS ada_pembayaran_pending
                  FROM booking b
                  INNER JOIN members m ON m.id = b.member_id
                  INNER JOIN lapangan l ON l.id = b.lapangan_id
                  INNER JOIN jadwal j ON j.id = b.jadwal_id
-                 ORDER BY b.tanggal_main DESC, j.jam_mulai DESC'
+                 LEFT JOIN (
+                     SELECT booking_id, SUM(jumlah) AS total_dibayar
+                     FROM pembayaran WHERE status_verifikasi = 'disetujui'
+                     GROUP BY booking_id
+                 ) paid ON paid.booking_id = b.id
+                 LEFT JOIN (
+                     SELECT booking_id, 1 AS has_pending
+                     FROM pembayaran WHERE status_verifikasi = 'pending'
+                     GROUP BY booking_id
+                 ) pending ON pending.booking_id = b.id
+                 ORDER BY b.tanggal_main DESC, j.jam_mulai DESC"
             );
             ApiResponse::json(true, 'Data booking berhasil dimuat', $statement->fetchAll());
         }
 
         if ($method === 'POST') {
             $input = Request::json();
-            $memberId = (int)($input['member_id'] ?? 0);
-            $lapanganId = (int)($input['lapangan_id'] ?? 0);
-            $jadwalId = (int)($input['jadwal_id'] ?? 0);
-            $tanggal = trim((string)($input['tanggal_main'] ?? ''));
-            $duration = (float)($input['durasi_jam'] ?? 1);
+            $memberId = filter_var($input['member_id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
+            $lapanganId = filter_var($input['lapangan_id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
+            $jadwalId = filter_var($input['jadwal_id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
+            $dateInput = $input['tanggal_main'] ?? '';
+            $noteInput = $input['catatan'] ?? null;
+            if (!is_string($dateInput) || ($noteInput !== null && !is_string($noteInput))) {
+                ApiResponse::json(false, 'Tanggal atau catatan booking tidak valid', null, 422);
+            }
+            $tanggal = trim($dateInput);
+            $durationInput = $input['durasi_jam'] ?? 1;
+            $duration = is_numeric($durationInput) ? (float)$durationInput : 0.0;
 
             $date = DateTime::createFromFormat('Y-m-d', $tanggal);
             if ($memberId < 1 || $lapanganId < 1 || $jadwalId < 1 ||
-                !$date || $date->format('Y-m-d') !== $tanggal || $duration <= 0 || $duration > 4) {
+                !$date || $date->format('Y-m-d') !== $tanggal ||
+                !in_array($duration, [1.0, 2.0, 3.0, 4.0], true) ||
+                ($noteInput !== null && strlen($noteInput) > 2000)) {
                 ApiResponse::json(false, 'Data booking tidak valid', null, 422);
             }
 
             $pdo = Database::connection();
             $pdo->beginTransaction();
+            $memberStatement = $pdo->prepare(
+                'SELECT id FROM members WHERE id = :id AND aktif = 1 LIMIT 1 FOR UPDATE'
+            );
+            $memberStatement->execute(['id' => $memberId]);
+            if (!$memberStatement->fetch()) {
+                $this->rejectTransaction($pdo, 'Member tidak ditemukan atau tidak aktif', 422);
+            }
             $priceStatement = $pdo->prepare(
                 "SELECT harga_per_jam FROM lapangan
                  WHERE id = :id AND status = 'aktif'
@@ -121,7 +148,7 @@ final class BookingController
                     'tanggal' => $tanggal,
                     'harga' => (float)$field['harga_per_jam'] * $duration,
                     'user' => $user['id'],
-                    'catatan' => $input['catatan'] ?? null,
+                    'catatan' => $noteInput,
                 ]);
                 $bookingId = (int)$pdo->lastInsertId();
                 $customerStatement = $pdo->prepare('SELECT user_id FROM members WHERE id = :id LIMIT 1');
@@ -156,21 +183,82 @@ final class BookingController
 
         if ($method === 'PUT') {
             $input = Request::json();
-            $id = (int)($input['id'] ?? 0);
-            $status = (string)($input['status'] ?? '');
+            $id = filter_var($input['id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
+            $statusInput = $input['status'] ?? '';
+            $status = is_string($statusInput) ? $statusInput : '';
             $allowed = ['pending', 'konfirmasi', 'selesai', 'batal'];
             if ($id < 1 || !in_array($status, $allowed, true)) {
                 ApiResponse::json(false, 'ID atau status booking tidak valid', null, 422);
             }
 
-            if ($status === 'batal') {
-                $statement = Database::connection()->prepare(
-                    "UPDATE booking SET status = 'batal', dibatalkan_pada = NOW() WHERE id = :id"
+            $pdo = Database::connection();
+            $pdo->beginTransaction();
+            try {
+                $currentStatement = $pdo->prepare(
+                    'SELECT b.status, b.kode_booking, m.user_id
+                     FROM booking b
+                     INNER JOIN members m ON m.id = b.member_id
+                     WHERE b.id = :id FOR UPDATE'
                 );
-                $statement->execute(['id' => $id]);
-            } else {
-                $statement = Database::connection()->prepare('UPDATE booking SET status = :status WHERE id = :id');
-                $statement->execute(['id' => $id, 'status' => $status]);
+                $currentStatement->execute(['id' => $id]);
+                $currentBooking = $currentStatement->fetch(PDO::FETCH_ASSOC);
+                if (!$currentBooking) {
+                    $this->rejectTransaction($pdo, 'Booking tidak ditemukan', 404);
+                }
+                $currentStatus = $currentBooking['status'];
+                if ($currentStatus === $status) {
+                    $pdo->commit();
+                    ApiResponse::json(true, 'Status booking sudah sesuai');
+                }
+                if (in_array($currentStatus, ['batal', 'selesai'], true)) {
+                    $this->rejectTransaction(
+                        $pdo,
+                        'Booking yang sudah batal atau selesai tidak dapat diaktifkan kembali',
+                        409,
+                    );
+                }
+
+                if ($status === 'batal') {
+                    $paymentStatement = $pdo->prepare(
+                        "SELECT status_verifikasi FROM pembayaran
+                         WHERE booking_id = :booking_id
+                           AND status_verifikasi IN ('pending', 'disetujui')
+                         ORDER BY (status_verifikasi = 'pending') DESC
+                         LIMIT 1"
+                    );
+                    $paymentStatement->execute(['booking_id' => $id]);
+                    $paymentStatus = $paymentStatement->fetchColumn();
+                    if ($paymentStatus !== false) {
+                        $message = $paymentStatus === 'pending'
+                            ? 'Pembayaran masih menunggu verifikasi. Tolak atau proses pembayaran terlebih dahulu.'
+                            : 'Booking sudah memiliki pembayaran. Proses pengembalian dana sebelum membatalkan.';
+                        $this->rejectTransaction($pdo, $message, 409);
+                    }
+
+                    $pdo->prepare(
+                        "UPDATE booking SET status = 'batal', dibatalkan_pada = NOW()
+                         WHERE id = :id"
+                    )->execute(['id' => $id]);
+                } else {
+                    $pdo->prepare(
+                        'UPDATE booking SET status = :status WHERE id = :id'
+                    )->execute(['id' => $id, 'status' => $status]);
+                }
+                if ($currentBooking['user_id'] !== null) {
+                    NotificationService::create(
+                        (int)$currentBooking['user_id'],
+                        'Status booking diperbarui',
+                        'Status booking ' . $currentBooking['kode_booking'] .
+                            ' telah diperbarui menjadi ' . strtoupper($status) . ' oleh Admin.',
+                        $id,
+                    );
+                }
+                $pdo->commit();
+            } catch (\Throwable $exception) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                throw $exception;
             }
             ApiResponse::json(true, 'Status booking berhasil diperbarui');
         }

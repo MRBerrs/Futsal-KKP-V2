@@ -7,10 +7,6 @@ use App\Auth\AuthService;
 use App\Core\ApiResponse;
 use App\Core\Database;
 use App\Core\Request;
-use App\Services\NotificationService;
-use App\Services\OperationalSettingsService;
-
-use DateTime;
 use PDOException;
 
 final class ProfileController
@@ -31,17 +27,30 @@ final class ProfileController
 
         if ($method === 'PUT') {
             $input = Request::json();
-            $nama = trim((string)($input['nama'] ?? ''));
-            $phone = trim((string)($input['no_telepon'] ?? ''));
-            $email = strtolower(trim((string)($input['email'] ?? '')));
-            if ($nama === '' || $phone === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $nameInput = $input['nama'] ?? '';
+            $phoneInput = $input['no_telepon'] ?? '';
+            $emailInput = $input['email'] ?? '';
+            if (!is_string($nameInput) || !is_string($phoneInput) || !is_string($emailInput)) {
+                ApiResponse::json(false, 'Data profil tidak valid', null, 422);
+            }
+            $nama = trim($nameInput);
+            $phone = trim($phoneInput);
+            $email = strtolower(trim($emailInput));
+            if ($nama === '' || strlen($nama) > 100 || $phone === '' || strlen($phone) > 30 ||
+                strlen($email) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 ApiResponse::json(false, 'Nama, nomor telepon, dan email valid wajib diisi', null, 422);
             }
 
             $duplicate = Database::connection()->prepare(
-                'SELECT id FROM users WHERE LOWER(email) = :email AND id <> :id LIMIT 1'
+                'SELECT id FROM users
+                 WHERE (LOWER(email) = :email OR LOWER(username) = :email_as_username)
+                   AND id <> :id LIMIT 1'
             );
-            $duplicate->execute(['email' => $email, 'id' => $user['id']]);
+            $duplicate->execute([
+                'email' => $email,
+                'email_as_username' => $email,
+                'id' => $user['id'],
+            ]);
             if ($duplicate->fetch()) {
                 ApiResponse::json(false, 'Email sudah digunakan akun lain', null, 409);
             }

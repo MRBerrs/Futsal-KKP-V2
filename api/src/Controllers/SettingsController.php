@@ -7,12 +7,6 @@ use App\Auth\AuthService;
 use App\Core\ApiResponse;
 use App\Core\Database;
 use App\Core\Request;
-use App\Services\NotificationService;
-use App\Services\OperationalSettingsService;
-
-use DateTime;
-use PDOException;
-
 final class SettingsController
 {
     public function handle(): void
@@ -36,8 +30,15 @@ final class SettingsController
         if ($method === 'PUT') {
             AuthService::requireRole(['admin']);
             $input = Request::json();
-            $name = trim((string)($input['nama_usaha'] ?? ''));
-            $address = trim((string)($input['alamat'] ?? ''));
+            $nameInput = $input['nama_usaha'] ?? '';
+            $addressInput = $input['alamat'] ?? '';
+            $cancellationInput = $input['aturan_pembatalan'] ?? '';
+            if (!is_string($nameInput) || !is_string($addressInput) ||
+                !is_string($cancellationInput)) {
+                ApiResponse::json(false, 'Data pengaturan tidak valid', null, 422);
+            }
+            $name = trim($nameInput);
+            $address = trim($addressInput);
             $openInput = $input['jam_buka'] ?? null;
             $closeInput = $input['jam_tutup'] ?? null;
             $validTimeTypes = ($openInput === null || is_string($openInput)) &&
@@ -45,8 +46,11 @@ final class SettingsController
             $openTime = is_string($openInput) ? trim($openInput) : '';
             $closeTime = is_string($closeInput) ? trim($closeInput) : '';
             $allDay = $openTime === '' && $closeTime === '';
-            $cancellationPolicy = trim((string)($input['aturan_pembatalan'] ?? ''));
+            $cancellationPolicy = trim($cancellationInput);
             $paymentInfoInput = $input['info_pembayaran'] ?? null;
+            if ($paymentInfoInput !== null && !is_string($paymentInfoInput)) {
+                ApiResponse::json(false, 'Informasi pembayaran tidak valid', null, 422);
+            }
             $paymentInfo = is_string($paymentInfoInput) ? trim($paymentInfoInput) : '';
             $minimumDp = filter_var($input['minimal_dp'] ?? null, FILTER_VALIDATE_FLOAT);
             $validTime = static fn(string $value): bool => (bool)preg_match(
@@ -54,7 +58,9 @@ final class SettingsController
                 $value,
             );
 
-            if ($name === '' || !$validTimeTypes ||
+            if ($name === '' || strlen($name) > 150 || strlen($address) > 5000 ||
+                strlen($cancellationPolicy) > 5000 || strlen($paymentInfo) > 5000 ||
+                !$validTimeTypes ||
                 (!$allDay && (!$validTime($openTime) || !$validTime($closeTime))) ||
                 $minimumDp === false || $minimumDp < 0 || $minimumDp > 100) {
                 ApiResponse::json(false, 'Nama, jam operasional, atau persentase DP tidak valid', null, 422);

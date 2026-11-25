@@ -17,14 +17,26 @@ final class RegisterController
         }
 
         $input = Request::json();
-        $username = trim((string)($input['username'] ?? ''));
-        $email = strtolower(trim((string)($input['email'] ?? '')));
-        $password = (string)($input['password'] ?? '');
-        $nama = trim((string)($input['nama'] ?? ''));
-        $phone = trim((string)($input['no_telepon'] ?? ''));
+        $usernameInput = $input['username'] ?? '';
+        $emailInput = $input['email'] ?? '';
+        $passwordInput = $input['password'] ?? '';
+        $nameInput = $input['nama'] ?? '';
+        $phoneInput = $input['no_telepon'] ?? '';
+        if (!is_string($usernameInput) || !is_string($emailInput) ||
+            !is_string($passwordInput) || !is_string($nameInput) || !is_string($phoneInput)) {
+            ApiResponse::json(false, 'Format data registrasi tidak valid', null, 422);
+        }
+        $username = trim($usernameInput);
+        $email = strtolower(trim($emailInput));
+        $password = $passwordInput;
+        $nama = trim($nameInput);
+        $phone = trim($phoneInput);
 
-        if ($username === '' || strlen($username) < 4 || strlen($password) < 8 || $nama === '' || $phone === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            ApiResponse::json(false, 'Nama, nomor telepon, email valid, dan username minimal 4 karakter wajib diisi; password minimal 8 karakter', null, 422);
+        if (!preg_match('/^[A-Za-z0-9._-]{4,50}$/D', $username) ||
+            strlen($password) < 8 || strlen($password) > 72 ||
+            strlen($nama) > 100 || strlen($phone) > 30 || strlen($email) > 120 ||
+            !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            ApiResponse::json(false, 'Nama atau kontak tidak valid; username 4-50 karakter, email valid, dan password 8-72 byte wajib diisi', null, 422);
         }
 
         $pdo = Database::connection();

@@ -1,0 +1,149 @@
+@startuml
+title Class Diagram - Struktur OOP PHP API
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Endpoint publik (api/*.php)" {
+  class "customer_booking.php" as CustomerBookingRoute <<entrypoint>>
+  class "booking.php" as BookingRoute <<entrypoint>>
+  class "customer_payment.php" as CustomerPaymentRoute <<entrypoint>>
+  class "pembayaran.php" as PaymentRoute <<entrypoint>>
+  class "verifikasi_pembayaran.php" as VerifyRoute <<entrypoint>>
+  class "my_bookings.php" as MyBookingsRoute <<entrypoint>>
+  class "jadwal.php" as ScheduleRoute <<entrypoint>>
+  class "payment_proof.php" as ProofRoute <<entrypoint>>
+  class "settings.php" as SettingsRoute <<entrypoint>>
+  class "laporan.php" as ReportRoute <<entrypoint>>
+}
+
+package "App\\Controllers" {
+  class CustomerBookingController {
+    +handle(): void
+    -rejectTransaction(PDO, string, int): never
+  }
+  class BookingController {
+    +handle(): void
+  }
+  class CustomerPaymentController {
+    +handle(): void
+    -rejectTransaction(PDO, string, int): never
+  }
+  class PaymentController {
+    +handle(): void
+    -rejectTransaction(PDO, string, int): never
+  }
+  class PaymentVerificationController {
+    +handle(): void
+    -rejectTransaction(PDO, string, int): never
+  }
+  class CustomerBookingsController {
+    +handle(): void
+    -rejectTransaction(PDO, string, int): never
+  }
+  class ScheduleController {
+    +handle(): void
+  }
+  class PaymentProofController {
+    +handle(): void
+  }
+  class SettingsController {
+    +handle(): void
+  }
+  class ReportController {
+    +handle(): void
+  }
+}
+
+package "App\\Auth" {
+  class AuthService <<utility>> {
+    {static} +currentUser(): array
+    {static} +requireRole(array): array
+  }
+}
+
+package "App\\Core" {
+  class Request <<utility>> {
+    {static} +json(): array
+    {static} +bearerToken(): ?string
+  }
+  class ApiResponse <<utility>> {
+    {static} +json(bool, string, mixed, int): never
+  }
+  class Database <<singleton>> {
+    {static} -connection: PDO
+    {static} +connection(): PDO
+  }
+}
+
+package "App\\Services" {
+  class OperationalSettingsService <<service>> {
+    {static} +hours(): array
+  }
+  class NotificationService <<service>> {
+    {static} +create(int, string, string, ?int): void
+  }
+}
+
+database MySQL
+class PDO <<PHP extension>>
+
+CustomerBookingRoute ..> CustomerBookingController : membuat instance
+BookingRoute ..> BookingController
+CustomerPaymentRoute ..> CustomerPaymentController
+PaymentRoute ..> PaymentController
+VerifyRoute ..> PaymentVerificationController
+MyBookingsRoute ..> CustomerBookingsController
+ScheduleRoute ..> ScheduleController
+ProofRoute ..> PaymentProofController
+SettingsRoute ..> SettingsController
+ReportRoute ..> ReportController
+
+AuthService ..> Request
+AuthService ..> Database
+AuthService ..> ApiResponse
+CustomerBookingController ..> AuthService
+CustomerBookingController ..> Request
+CustomerBookingController ..> Database
+CustomerBookingController ..> OperationalSettingsService
+CustomerBookingController ..> NotificationService
+CustomerBookingController ..> ApiResponse
+BookingController ..> AuthService
+BookingController ..> Request
+BookingController ..> Database
+BookingController ..> OperationalSettingsService
+BookingController ..> NotificationService
+CustomerPaymentController ..> AuthService
+CustomerPaymentController ..> Database
+CustomerPaymentController ..> NotificationService
+PaymentController ..> AuthService
+PaymentController ..> Request
+PaymentController ..> Database
+PaymentController ..> NotificationService
+PaymentVerificationController ..> AuthService
+PaymentVerificationController ..> Request
+PaymentVerificationController ..> Database
+PaymentVerificationController ..> NotificationService
+CustomerBookingsController ..> AuthService
+CustomerBookingsController ..> Request
+CustomerBookingsController ..> Database
+ScheduleController ..> AuthService
+ScheduleController ..> Database
+ScheduleController ..> OperationalSettingsService
+PaymentProofController ..> AuthService
+PaymentProofController ..> Database
+PaymentProofController ..> ApiResponse
+SettingsController ..> AuthService
+SettingsController ..> Request
+SettingsController ..> Database
+SettingsController ..> ApiResponse
+ReportController ..> AuthService
+ReportController ..> Database
+
+Database --> PDO : membuat koneksi
+PDO --> MySQL : prepared statements / transaksi
+
+note bottom of CustomerBookingController
+  Controller menangani HTTP dan aturan bisnis.
+  Data operasional tersimpan di tabel SQL; API belum memakai ORM entity classes.
+end note
+@enduml

@@ -1,48 +1,80 @@
 @startuml
 left to right direction
 skinparam packageStyle rectangle
+skinparam actorStyle awesome
 
-actor Admin
-actor "Staff/Kasir" as Staff
-actor "Petugas Lapangan" as Petugas
+actor "Pengunjung" as Guest
+actor "Customer" as Customer
+actor "Admin" as Admin
+actor "Staff" as Staff
 
-rectangle "Aplikasi Pengelolaan Futsal" {
-  usecase "Login" as UC1
-  usecase "Logout" as UC2
-  usecase "Melihat Dashboard" as UC3
-  usecase "Mengelola Member" as UC4
-  usecase "Mengelola Lapangan" as UC5
-  usecase "Melihat Jadwal" as UC6
-  usecase "Mengelola Booking" as UC7
-  usecase "Mengecek Ketersediaan Slot" as UC8
-  usecase "Mengelola Pembayaran" as UC9
-  usecase "Melihat Laporan" as UC10
-  usecase "Mengelola User" as UC11
+rectangle "jR Futsal" {
+  usecase "Login dengan username/email" as UCLogin
+  usecase "Daftar akun customer" as UCRegister
+  usecase "Logout" as UCLogout
+  usecase "Melihat beranda sesuai role" as UCHome
+  usecase "Melihat katalog lapangan" as UCCatalog
+  usecase "Melihat jadwal dan ketersediaan" as UCSchedule
+  usecase "Membuat booking" as UCBooking
+  usecase "Memeriksa bentrok slot" as UCConflict
+  usecase "Mengirim pembayaran dan bukti" as UCPay
+  usecase "Melihat status dan riwayat booking" as UCMyBookings
+  usecase "Membatalkan booking" as UCCancel
+  usecase "Mengelola profil" as UCProfile
+  usecase "Mengirim kritik dan saran" as UCFeedback
+  usecase "Mengelola data member" as UCMembers
+  usecase "Mengelola lapangan" as UCFields
+  usecase "Membuat booking manual" as UCManualBooking
+  usecase "Mencatat pembayaran tunai" as UCCashPayment
+  usecase "Memeriksa bukti pembayaran" as UCVerify
+  usecase "Melihat jadwal hari ini" as UCToday
+  usecase "Mengelola pengaturan operasional" as UCSettings
+  usecase "Membaca dan menanggapi masukan" as UCFeedbackAdmin
+  usecase "Melihat laporan" as UCReports
+  usecase "Mencetak laporan, nota, atau faktur PDF" as UCPdf
+  usecase "Melihat notifikasi" as UCNotifications
 }
 
-Admin --> UC1
-Admin --> UC2
-Admin --> UC3
-Admin --> UC4
-Admin --> UC5
-Admin --> UC6
-Admin --> UC7
-Admin --> UC9
-Admin --> UC10
-Admin --> UC11
+Guest --> UCLogin
+Guest --> UCRegister
 
-Staff --> UC1
-Staff --> UC2
-Staff --> UC3
-Staff --> UC4
-Staff --> UC6
-Staff --> UC7
-Staff --> UC9
+Customer --> UCLogin
+Customer --> UCLogout
+Customer --> UCHome
+Customer --> UCCatalog
+Customer --> UCSchedule
+Customer --> UCBooking
+Customer --> UCPay
+Customer --> UCMyBookings
+Customer --> UCCancel
+Customer --> UCProfile
+Customer --> UCFeedback
+Customer --> UCNotifications
 
-Petugas --> UC1
-Petugas --> UC2
-Petugas --> UC3
-Petugas --> UC6
+Admin --> UCLogin
+Admin --> UCLogout
+Admin --> UCHome
+Admin --> UCMembers
+Admin --> UCFields
+Admin --> UCManualBooking
+Admin --> UCSchedule
+Admin --> UCToday
+Admin --> UCCashPayment
+Admin --> UCVerify
+Admin --> UCSettings
+Admin --> UCFeedbackAdmin
+Admin --> UCReports
+Admin --> UCPdf
+Admin --> UCNotifications
 
-UC7 ..> UC8 : <<include>>
+Staff --> UCLogin
+Staff --> UCLogout
+Staff --> UCHome
+Staff --> UCToday
+Staff --> UCFeedback
+Staff --> UCNotifications
+
+UCBooking ..> UCConflict : <<include>>
+UCManualBooking ..> UCConflict : <<include>>
+UCPdf ..> UCReports : <<extend>>
 @enduml

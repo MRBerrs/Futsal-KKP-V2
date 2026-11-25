@@ -83,10 +83,10 @@ class _JadwalHariIniScreenState extends State<JadwalHariIniScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     subtitle: Text(
-                      '${_shortTime(item.startTime)}–${_shortTime(item.endTime)}\n'
+                      '${_shortTime(item.startTime)} - ${_shortTime(item.endTime)}\n'
                       '${available ? 'Tersedia' : 'Terpesan'}'
-                      '${!available && item.bookingCode != null ? ' • ${item.bookingCode}' : ''}'
-                      '${!available && item.bookingStatus != null ? ' • ${item.bookingStatus!.toUpperCase()}' : ''}',
+                      '${!available && item.bookingCode != null ? ' | ${item.bookingCode}' : ''}'
+                      '${!available && item.bookingStatus != null ? ' | ${item.bookingStatus!.toUpperCase()}' : ''}',
                     ),
                     isThreeLine: true,
                     trailing: Text(

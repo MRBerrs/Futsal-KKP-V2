@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
 import '../../repositories/auth_repository.dart';
 import '../../services/session_service.dart';
 
@@ -14,6 +15,7 @@ import '../customer/catalog_screen.dart';
 import '../customer/my_bookings_screen.dart';
 import '../customer/profile_screen.dart';
 import '../notifikasi/notification_screen.dart';
+import '../feedback/feedback_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -157,8 +159,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF315D3E), Color(0xFF1B3829)],
+                    ),
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: AppTheme.accentLime.withValues(alpha: 0.35),
+                    ),
                   ),
                   child: Row(
                     children: [
@@ -166,14 +175,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Text('JR FUTSAL  •  OPERASIONAL',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelSmall
+                                      ?.copyWith(
+                                        color: AppTheme.accentLime,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 1.1,
+                                      )),
+                              const SizedBox(height: 8),
                               Text('Operasional hari ini',
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleMedium
                                       ?.copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onPrimary,
+                                          color: Colors.white,
                                           fontWeight: FontWeight.bold)),
                               const SizedBox(height: 6),
                               Text(
@@ -182,16 +199,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       .textTheme
                                       .bodyMedium
                                       ?.copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onPrimary
-                                              .withValues(alpha: 0.72))),
+                                          color: Colors.white
+                                              .withValues(alpha: 0.76))),
                             ]),
                       ),
-                      Icon(
-                        Icons.sports_soccer,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        size: 42,
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.sports_soccer,
+                          color: Colors.white,
+                          size: 32,
+                        ),
                       ),
                     ],
                   ),
@@ -243,6 +266,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       subtitle: 'Ubah data akun dan kontak',
                       onTap: () => _openPage(const ProfileScreen())),
                 ],
+                if (_role.isNotEmpty)
+                  _ActionTile(
+                    icon: Icons.forum_outlined,
+                    title: isAdmin ? 'Masukan Pengguna' : 'Kritik & Saran',
+                    subtitle: isAdmin
+                        ? 'Baca dan tanggapi keluhan pengguna'
+                        : 'Kirim keluhan atau ide untuk aplikasi',
+                    onTap: () => _openPage(FeedbackScreen(role: _role)),
+                  ),
               ],
             )
           : _pageForIndex(_selectedIndex, isStaff, isCustomer),
@@ -270,17 +302,49 @@ class _ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        onTap: onTap,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        tileColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: AppTheme.outlineDark),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 24,
+                  backgroundColor: primary.withValues(alpha: 0.14),
+                  child: Icon(icon, color: primary),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 3),
+                      Text(subtitle,
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: AppTheme.textSecondary,
+                                  )),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right, color: AppTheme.textSecondary),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

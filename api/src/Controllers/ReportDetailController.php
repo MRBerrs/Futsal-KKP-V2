@@ -6,12 +6,7 @@ namespace App\Controllers;
 use App\Auth\AuthService;
 use App\Core\ApiResponse;
 use App\Core\Database;
-use App\Core\Request;
-use App\Services\NotificationService;
-use App\Services\OperationalSettingsService;
-
 use DateTime;
-use PDOException;
 
 final class ReportDetailController
 {
@@ -26,9 +21,15 @@ final class ReportDetailController
         $to = $_GET['sampai'] ?? date('Y-m-d');
         $type = $_GET['jenis'] ?? 'booking';
 
-        $fromDate = DateTime::createFromFormat('Y-m-d', $from);
-        $toDate = DateTime::createFromFormat('Y-m-d', $to);
-        if (!$fromDate || !$toDate || $fromDate->format('Y-m-d') !== $from || $toDate->format('Y-m-d') !== $to || $from > $to) {
+        if (!is_string($from) || !is_string($to) || !is_string($type) ||
+            strlen($from) !== 10 || strlen($to) !== 10) {
+            ApiResponse::json(false, 'Periode laporan tidak valid', null, 422);
+        }
+        $fromDate = DateTime::createFromFormat('!Y-m-d', $from);
+        $toDate = DateTime::createFromFormat('!Y-m-d', $to);
+        if (!$fromDate || !$toDate || $fromDate->format('Y-m-d') !== $from ||
+            $toDate->format('Y-m-d') !== $to || $from > $to ||
+            $fromDate->diff($toDate)->days > 3660) {
             ApiResponse::json(false, 'Periode laporan tidak valid', null, 422);
         }
 
@@ -106,11 +107,12 @@ final class ReportDetailController
             $statement = Database::connection()->prepare(
                 'SELECT p.id, b.kode_booking, m.nama AS nama_member,
                         p.jumlah, p.metode, p.status, p.status_verifikasi,
-                        p.bukti_pembayaran, p.dibayar_pada
+                        p.bukti_pembayaran, p.dibayar_pada, p.created_at
                  FROM pembayaran p
                  INNER JOIN booking b ON b.id = p.booking_id
                  INNER JOIN members m ON m.id = b.member_id
-                 WHERE DATE(p.created_at) BETWEEN :dari AND :sampai
+                 WHERE p.created_at >= :dari AND
+                       p.created_at < DATE_ADD(:sampai, INTERVAL 1 DAY)
                  ORDER BY p.created_at DESC'
             );
             $statement->execute(['dari' => $from, 'sampai' => $to]);

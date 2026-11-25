@@ -3,10 +3,32 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, ngrok-skip-browser-warning');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+$origin = trim((string)($_SERVER['HTTP_ORIGIN'] ?? ''));
+$defaultCorsOrigins = implode(',', [
+    'http://localhost:3000', 'http://127.0.0.1:3000',
+    'http://localhost:5000', 'http://127.0.0.1:5000',
+    'http://localhost:5173', 'http://127.0.0.1:5173',
+    'http://localhost:8080', 'http://127.0.0.1:8080',
+]);
+$allowedOrigins = array_filter(array_map(
+    'trim',
+    explode(',', \App\Core\Environment::value('FUTSAL_CORS_ORIGINS', $defaultCorsOrigins)),
+));
+$isLocalDevelopmentOrigin = getenv('FUTSAL_CORS_ORIGINS') === false &&
+    preg_match('#^https?://(?:localhost|127\.0\.0\.1)(?::[0-9]{1,5})?$#D', $origin) === 1;
+header('Vary: Origin');
+if ($origin !== '' && !in_array($origin, $allowedOrigins, true) && !$isLocalDevelopmentOrigin) {
+    \App\Core\ApiResponse::json(false, 'Origin tidak diizinkan', null, 403);
+} elseif ($origin !== '') {
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, ngrok-skip-browser-warning');
+    header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(204);

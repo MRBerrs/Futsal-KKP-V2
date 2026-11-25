@@ -11,12 +11,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 
 // Perbarui metadata ini setiap kali merilis build baru.
 \App\Core\ApiResponse::json(true, 'Informasi versi aplikasi.', [
-    'latest_version' => '1.0.1',
-    'latest_build' => 2,
+    'latest_version' => '1.7.2',
+    'latest_build' => 8,
     'changelog' => [
-        'Nama dan ikon aplikasi diperbarui menjadi jR Futsal.',
-        'Aplikasi menampilkan catatan perubahan setelah diperbarui.',
-        'Pengecekan versi terbaru dan informasi build ditambahkan.',
+        'Status pembayaran customer mengikuti hasil verifikasi Admin dan diperbarui otomatis.',
+        'Customer dapat melihat alasan penolakan dan mengirim ulang pembayaran.',
+        'Pembatalan booking dengan pembayaran tertunda atau disetujui dilindungi.',
+      'Jadwal dimuat ulang setelah slot booking bentrok atau tidak tersedia.',
+      'Proses cetak menyiapkan PDF untuk laporan, nota pembayaran, dan faktur.',
+      'Keterangan login username/email dan pengaturan buka 24 jam diperjelas.',
     ],
     // Isi dengan URL HTTPS file APK/AAB saat rilis baru tersedia.
     'download_url' => '',

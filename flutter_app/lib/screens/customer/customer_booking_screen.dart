@@ -9,17 +9,28 @@ import '../../core/theme/app_theme.dart';
 import 'customer_payment_screen.dart';
 
 class CustomerBookingScreen extends StatefulWidget {
-  const CustomerBookingScreen({super.key, required this.field});
+  const CustomerBookingScreen({
+    super.key,
+    required this.field,
+    this.bookingRepository,
+    this.scheduleRepository,
+    this.initialDate,
+  });
 
   final Field field;
+  final BookingRepository? bookingRepository;
+  final ScheduleRepository? scheduleRepository;
+  final DateTime? initialDate;
 
   @override
   State<CustomerBookingScreen> createState() => _CustomerBookingScreenState();
 }
 
 class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
-  final _bookingRepository = BookingRepository();
-  final _scheduleRepository = ScheduleRepository();
+  late final _bookingRepository =
+      widget.bookingRepository ?? BookingRepository();
+  late final _scheduleRepository =
+      widget.scheduleRepository ?? ScheduleRepository();
   late Future<List<Schedule>> _schedules;
   DateTime _date = DateTime.now();
   int? _scheduleId;
@@ -30,6 +41,7 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialDate != null) _date = widget.initialDate!;
     _schedules = _loadSchedules();
   }
 
@@ -37,6 +49,18 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
         fieldId: widget.field.id,
         date: _dateValue(),
       );
+
+  void _reloadSchedules() {
+    setState(() {
+      _scheduleId = null;
+      _selectedSchedule = null;
+      _schedules = _loadSchedules();
+    });
+  }
+
+  bool _isBookingConflict(String message) =>
+      message.toLowerCase().contains('sudah dipesan') ||
+      message.toLowerCase().contains('slot tidak tersedia');
 
   String _dateValue() => _date.toIso8601String().substring(0, 10);
 
@@ -125,9 +149,18 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
       );
     } catch (error) {
       if (mounted) {
+        final message = error.toString().replaceFirst('Exception: ', '');
+        if (_isBookingConflict(message)) {
+          _reloadSchedules();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Slot sudah tidak tersedia. Pilih slot lain.'),
+            ),
+          );
+          return;
+        }
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(error.toString().replaceFirst('Exception: ', ''))),
+          SnackBar(content: Text(message)),
         );
       }
     } finally {
@@ -182,10 +215,32 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
             future: _schedules,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return Text('Gagal memuat jam: ${snapshot.error}');
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Jadwal belum bisa dimuat.'),
+                    TextButton.icon(
+                      onPressed: _reloadSchedules,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Coba lagi'),
+                    ),
+                  ],
+                );
               }
               if (!snapshot.hasData) return const LinearProgressIndicator();
               final schedules = snapshot.data!;
+              if (schedules.isEmpty) {
+                return _ScheduleAvailabilityNotice(
+                  icon: Icons.event_busy_outlined,
+                  title: 'Belum ada slot jadwal untuk tanggal ini.',
+                  description: 'Coba muat ulang atau pilih tanggal lain.',
+                  actionLabel: 'Muat ulang jadwal',
+                  onPressed: _reloadSchedules,
+                );
+              }
+              final hasAvailableSlot = schedules.any(
+                (schedule) => schedule.isAvailable && !_isPastToday(schedule),
+              );
               return LayoutBuilder(
                 builder: (context, constraints) {
                   final columns = constraints.maxWidth >= 900
@@ -198,6 +253,17 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (!hasAvailableSlot) ...[
+                        _ScheduleAvailabilityNotice(
+                          icon: Icons.event_busy_outlined,
+                          title: 'Tidak ada slot tersedia pada tanggal ini.',
+                          description:
+                              'Pilih tanggal lain atau muat ulang jadwal.',
+                          actionLabel: 'Muat ulang jadwal',
+                          onPressed: _reloadSchedules,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
                       const Wrap(
                         spacing: 14,
                         runSpacing: 8,
@@ -248,6 +314,7 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
                             child: Material(
                               color: Colors.transparent,
                               child: InkWell(
+                                key: ValueKey('booking-slot-${item.id}'),
                                 onTap: canSelect
                                     ? () => setState(() {
                                           _scheduleId = item.id;
@@ -269,7 +336,7 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
                                     ),
                                   ),
                                   child: Text(
-                                    '${_shortTime(item.startTime)}–${_shortTime(item.endTime)}',
+                                    '${_shortTime(item.startTime)} - ${_shortTime(item.endTime)}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -340,6 +407,62 @@ class _SlotLegend extends StatelessWidget {
         const SizedBox(width: 6),
         Text(label, style: Theme.of(context).textTheme.labelMedium),
       ],
+    );
+  }
+}
+
+class _ScheduleAvailabilityNotice extends StatelessWidget {
+  const _ScheduleAvailabilityNotice({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.actionLabel,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final String actionLabel;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: colors.onSurfaceVariant),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(title,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(description),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('refresh-booking-schedules'),
+              onPressed: onPressed,
+              icon: const Icon(Icons.refresh),
+              label: Text(actionLabel),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

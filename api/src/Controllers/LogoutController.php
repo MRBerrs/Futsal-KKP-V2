@@ -7,11 +7,6 @@ use App\Auth\AuthService;
 use App\Core\ApiResponse;
 use App\Core\Database;
 use App\Core\Request;
-use App\Services\NotificationService;
-use App\Services\OperationalSettingsService;
-
-use DateTime;
-use PDOException;
 
 final class LogoutController
 {

@@ -1,84 +1,109 @@
 erDiagram
-    USERS ||--o{ BOOKING : memproses
-    USERS ||--o{ PEMBAYARAN : menerima
+    USERS o|--o| MEMBERS : profil_customer
+    USERS ||--o{ API_TOKENS : memiliki
+    USERS ||--o{ BOOKING : membuat
+    USERS ||--o{ PEMBAYARAN : mencatat
+    USERS ||--o{ NOTIFICATIONS : menerima
+    USERS o|--o{ APP_FEEDBACK : mengirim
+    USERS o|--o{ APP_FEEDBACK : menanggapi
     MEMBERS ||--o{ BOOKING : melakukan
     LAPANGAN ||--o{ BOOKING : digunakan
-    JADWAL ||--o{ BOOKING : memiliki
-    BOOKING ||--o| PEMBAYARAN : memiliki
+    JADWAL ||--o{ BOOKING : memakai
+    BOOKING ||--o{ PEMBAYARAN : dibayar_dengan
+    BOOKING o|--o{ NOTIFICATIONS : memicu
 
     USERS {
-        int id_user PK
+        int id PK
         varchar username UK
-        varchar password
-        varchar nama_lengkap
+        varchar password_hash
+        varchar nama
+        varchar no_telepon
         varchar email UK
-        varchar no_telp
         enum role
-        boolean is_active
-        datetime created_at
-        datetime updated_at
+        boolean aktif
+    }
+
+    API_TOKENS {
+        bigint id PK
+        int user_id FK
+        char token UK
+        datetime expires_at
     }
 
     MEMBERS {
-        int id_member PK
+        int id PK
+        int user_id FK "nullable; unique"
         varchar kode_member UK
-        varchar nama_lengkap
-        varchar no_telp
+        varchar nama
+        varchar no_telepon
         varchar email
         text alamat
-        enum jenis_kelamin
-        date tanggal_daftar
-        boolean is_active
-        datetime created_at
-        datetime updated_at
+        boolean aktif
     }
 
     LAPANGAN {
-        int id_lapangan PK
-        varchar kode_lapangan UK
-        varchar nama_lapangan
-        enum jenis_lantai
-        int kapasitas
-        decimal harga_per_jam
+        int id PK
+        varchar kode UK
+        varchar nama
         text deskripsi
+        text fasilitas
+        varchar foto
+        decimal harga_per_jam
         enum status
-        datetime created_at
-        datetime updated_at
     }
 
     JADWAL {
-        int id_jadwal PK
+        int id PK
+        enum hari
         time jam_mulai
         time jam_selesai
-        varchar label
-        boolean is_active
+        decimal harga_override
+        boolean aktif
     }
 
     BOOKING {
-        int id_booking PK
+        int id PK
         varchar kode_booking UK
-        int id_member FK
-        int id_lapangan FK
-        int id_jadwal FK
-        int id_user FK
+        int member_id FK
+        int lapangan_id FK
+        int jadwal_id FK
+        int dibuat_oleh FK
+        decimal durasi_jam
         date tanggal_main
-        int jumlah_jam
         decimal total_harga
-        text catatan
-        enum status_booking
-        datetime created_at
-        datetime updated_at
+        enum status
+        enum sumber
     }
 
     PEMBAYARAN {
-        int id_pembayaran PK
-        varchar kode_pembayaran UK
-        int id_booking FK UK
-        int id_user FK
-        decimal jumlah_bayar
-        enum metode_bayar
-        varchar bukti_transfer
-        datetime tanggal_bayar
-        enum status_bayar
-        text keterangan
+        int id PK
+        int booking_id FK
+        int dicatat_oleh FK
+        decimal jumlah
+        enum metode
+        varchar bukti_pembayaran
+        enum status
+        enum status_verifikasi
+        text catatan_admin
+        datetime dibayar_pada
+    }
+
+    NOTIFICATIONS {
+        bigint id PK
+        int user_id FK
+        int booking_id FK "nullable"
+        varchar judul
+        text pesan
+        boolean dibaca
+    }
+
+    APP_FEEDBACK {
+        bigint id PK
+        int user_id FK "nullable"
+        int dijawab_oleh FK "nullable"
+        enum kategori
+        varchar judul
+        text pesan
+        enum status
+        text tanggapan_admin
     }

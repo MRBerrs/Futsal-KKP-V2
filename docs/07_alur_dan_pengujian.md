@@ -5,11 +5,11 @@
 
 ### 1.1 Alur Login
 
-User membuka aplikasi dan mengisi username serta password. Setelah tombol login ditekan, aplikasi Flutter mengirimkan data ke PHP REST API. API memeriksa data pengguna pada tabel `users` di MySQL. Jika data benar dan akun aktif, sistem mengembalikan data pengguna beserta role. Aplikasi kemudian menampilkan dashboard. Jika data tidak sesuai, aplikasi menampilkan pesan bahwa username atau password salah.
+User membuka aplikasi dan mengisi username atau email beserta password. Flutter mengirim data ke PHP REST API. API memeriksa akun aktif pada tabel `users`; jika cocok, API membuat token dan mengembalikan role user. Aplikasi membuka beranda sesuai role. Jika API tidak dapat dihubungi, aplikasi menampilkan pesan koneksi dan anjuran menghubungi Admin.
 
 ### 1.2 Alur Dashboard
 
-Dashboard menampilkan informasi ringkas mengenai operasional futsal, seperti jumlah booking, data lapangan, pembayaran, dan menu pengelolaan. Menu yang ditampilkan dapat disesuaikan dengan role pengguna yang sedang login.
+Beranda aplikasi menampilkan sapaan, nama, dan role pengguna, lalu kartu "Operasional hari ini" dan daftar akses cepat yang disesuaikan dengan role. Admin mendapat akses ke member, lapangan, pembayaran, dan jadwal; staff mendapat akses jadwal; customer mendapat akses pencarian lapangan, booking saya, dan profil. Tombol pengaturan hanya tampil untuk admin, sedangkan notifikasi dan keluar tersedia sesuai sesi. Navigasi bawah juga berubah mengikuti role. Rancangan beranda pada dokumen ini mengikuti susunan yang ditampilkan oleh `DashboardScreen`.
 
 ### 1.3 Alur Pengelolaan Member
 
@@ -21,21 +21,21 @@ Admin membuka menu lapangan. Sistem menampilkan kode lapangan, nama lapangan, je
 
 ### 1.5 Alur Jadwal Lapangan
 
-User membuka menu jadwal dan memilih tanggal. Sistem mengambil data lapangan, slot jadwal, dan booking pada tanggal tersebut. Setiap slot ditampilkan dengan status tersedia atau terpesan. Data ini digunakan sebagai acuan sebelum membuat booking.
+User memilih lapangan dan tanggal. Sistem mengambil slot dan menghitung bentrok berdasarkan rentang waktu booking. Slot terpesan dan jam yang telah lewat dinonaktifkan. Jika jadwal belum tersedia atau seluruh slot tidak bisa dipilih, layar menampilkan keterangan dan pilihan muat ulang atau mengganti tanggal.
 
 ### 1.6 Alur Booking
 
-Admin memilih menu booking, tanggal bermain, member, lapangan, dan slot jadwal. Sistem memeriksa apakah kombinasi lapangan, tanggal, dan jadwal sudah digunakan. Jika slot telah terisi, sistem menolak proses booking. Jika slot tersedia, sistem menghitung total harga dan menyimpan booking dengan status `pending`. Staff tidak memiliki akses untuk membuat atau mengubah booking.
+Admin dapat membuat booking manual dengan memilih tanggal, member, lapangan, slot, dan durasi. Customer memilih lapangan, tanggal, slot, dan durasi dari katalog. Untuk kedua alur, API memeriksa ulang rentang waktu di dalam transaksi. Jika slot telah diambil oleh request lain, API mengembalikan HTTP 409; customer melihat pesan slot tidak tersedia dan jadwal dimuat ulang. Jika slot tersedia, sistem menghitung harga dan menyimpan booking `pending`. Booking customer lalu diteruskan langsung ke layar pembayaran.
 
-Pencegahan double booking dilakukan melalui dua lapisan, yaitu pengecekan pada PHP API dan unique key pada database MySQL dengan kombinasi `id_lapangan`, `tanggal_main`, dan `id_jadwal`.
+Pencegahan double booking dilakukan di PHP API dengan transaksi dan penguncian data booking, lalu memeriksa irisan waktu pada lapangan dan tanggal yang sama. Index `idx_booking_slot_check` membantu pencarian booking terkait; index ini bukan unique key karena booking berdurasi lebih dari satu jam dan bentroknya ditentukan oleh rentang waktu.
 
 ### 1.7 Alur Pembayaran
 
-Admin memilih booking yang akan dibayar, memasukkan jumlah pembayaran, memilih metode pembayaran, kemudian menyimpan transaksi. Sistem menentukan status pembayaran berdasarkan jumlah yang dibayarkan. Status dapat berupa `belum_bayar`, `dp`, atau `lunas`. Staff tidak memiliki akses untuk mencatat pembayaran.
+Admin dapat mencatat pembayaran tunai atau memverifikasi bukti customer. Customer memilih nominal DP/lunas, membayar lewat transfer atau QRIS di luar aplikasi, lalu mengunggah bukti. Pembayaran menunggu verifikasi Admin. Jika ditolak, alasan tampil di Booking Saya dan customer dapat mengirim pembayaran baru. Satu booking memiliki nol atau banyak catatan pembayaran. Status total customer dihitung dari jumlah pembayaran yang disetujui: `belum_bayar`, `dp`, atau `lunas`.
 
 ### 1.8 Alur Laporan
 
-Admin memilih jenis laporan dan periode. API mengambil data transaksi dari MySQL menggunakan query atau view yang telah disiapkan. Hasil laporan dikirim dalam format JSON dan ditampilkan pada aplikasi Flutter.
+Admin memilih jenis laporan dan periode. API mengambil data transaksi dari MySQL menggunakan query atau view yang telah disiapkan. Hasil laporan dikirim dalam format JSON dan ditampilkan pada aplikasi Flutter. Saat admin memilih cetak, `PrintService` membentuk dokumen PDF sesuai jenis laporan, lalu membuka pratinjau sistem untuk dicetak atau disimpan. Proses yang sama dipakai untuk nota pembayaran dan faktur booking.
 
 ## 2. Rancangan Pengujian Black-box
 
@@ -56,6 +56,11 @@ Pengujian Black-box dilakukan dengan menguji fungsi berdasarkan input dan output
 | BB-011 | Pembayaran | Admin mencatat pembayaran valid | Booking, jumlah, dan metode valid | Pembayaran berhasil disimpan |
 | BB-012 | Laporan | Periode valid | Periode tanggal atau bulan | Laporan ditampilkan |
 | BB-013 | Logout | Menekan logout | Konfirmasi logout | User kembali ke login |
+| BB-014 | PDF | Mencetak laporan atau nota | Data dan periode valid | PDF terbentuk dan pratinjau cetak dibuka |
+| BB-015 | Booking customer | Slot bentrok saat submit | Booking lain mengambil slot lebih dulu | Pesan konflik tampil, pilihan lama dibersihkan, jadwal dimuat ulang |
+| BB-016 | Verifikasi pembayaran | Admin menolak bukti | Status `pending` dan alasan penolakan | Customer melihat `ditolak`, alasan, dan opsi mengirim ulang |
+| BB-017 | Pembayaran bertahap | Membayar DP lalu pelunasan | Dua pembayaran untuk satu booking | Kedua catatan terhubung ke booking yang sama; total status diperbarui |
+| BB-018 | Operasional 24 jam | Admin mengaktifkan Buka 24 Jam | Jam buka dan tutup NULL | Slot tidak dibatasi jam operasional |
 
 ## 3. Rancangan User Acceptance Testing
 

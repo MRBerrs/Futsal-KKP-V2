@@ -20,7 +20,7 @@ class _AppBuildInfoLabelState extends State<AppBuildInfoLabel> {
         if (version == null) return const SizedBox(height: 16);
 
         return Text(
-          '© ${DateTime.now().year} jR Futsal  •  v${version.version}+${version.buildNumber}',
+          '\u00A9 ${DateTime.now().year} jR Futsal  \u2022  v${version.version}+${version.buildNumber}',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,

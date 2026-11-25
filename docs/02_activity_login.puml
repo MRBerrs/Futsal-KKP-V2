@@ -2,23 +2,33 @@
 start
 
 :User membuka aplikasi;
-:User mengisi username dan password;
-:User menekan tombol Login;
+:Masukkan username atau email dan password;
+:Tekan tombol Masuk;
 
-if (Input lengkap?) then (Tidak)
-  :Tampilkan pesan input wajib diisi;
+if (Form lengkap?) then (Tidak)
+  :Tampilkan validasi field wajib;
   stop
 else (Ya)
-  :Kirim request login ke PHP API;
+  :Flutter mengirim POST login.php;
 endif
 
-if (Username dan password valid?) then (Tidak)
+if (API memberi respons?) then (Tidak)
+  :Tampilkan pesan server tidak tersedia;
+  :Sarankan cek koneksi atau hubungi Admin;
+  stop
+else (Ya)
+  :API mencari akun berdasarkan username/email;
+endif
+
+if (Akun aktif dan password cocok?) then (Tidak)
   :Tampilkan pesan login gagal;
   stop
 else (Ya)
-  :Simpan session user;
-  :Buka dashboard sesuai role;
+  :API membuat token dan menyimpan hash token;
+  :Flutter menyimpan sesi dan profil user;
 endif
+
+:Buka beranda sesuai role customer, staff, atau admin;
 
 stop
 @enduml

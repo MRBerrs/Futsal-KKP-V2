@@ -10,6 +10,7 @@ class Payment {
     this.proof,
     this.proofFormat,
     this.paidAt,
+    this.createdAt,
     this.note,
   });
 
@@ -23,6 +24,7 @@ class Payment {
   final String? proof;
   final String? proofFormat;
   final String? paidAt;
+  final String? createdAt;
   final String? note;
 
   factory Payment.fromJson(Map<String, dynamic> json) {
@@ -37,6 +39,7 @@ class Payment {
       proof: json['bukti_pembayaran']?.toString(),
       proofFormat: json['format_bukti']?.toString().toLowerCase(),
       paidAt: json['dibayar_pada']?.toString(),
+      createdAt: json['created_at']?.toString(),
       note: json['catatan_admin']?.toString(),
     );
   }

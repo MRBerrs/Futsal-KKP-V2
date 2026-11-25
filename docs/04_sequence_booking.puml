@@ -1,32 +1,70 @@
 @startuml
-actor Staff
+title Sequence Diagram - Booking Customer
+autonumber
+
+actor Customer
 participant "Flutter App" as Flutter
-participant "PHP REST API" as API
-database MySQL
+participant "jadwal.php" as ScheduleRoute
+participant ScheduleController as Schedule
+participant "customer_booking.php" as Route
+participant CustomerBookingController as Controller
+participant AuthService as Auth
+participant "Database / MySQL" as DB
+participant OperationalSettingsService as Settings
+participant NotificationService as Notifications
 
-Staff -> Flutter: Membuka form booking
-Flutter -> API: Meminta data member, lapangan, jadwal
-API -> MySQL: SELECT data master
-MySQL --> API: Data master
-API --> Flutter: Response JSON
+Customer -> Flutter: Buka booking lapangan dan pilih tanggal
+Flutter -> ScheduleRoute: GET jadwal.php?lapangan_id&tanggal + Bearer token
+ScheduleRoute -> Schedule: handle()
+Schedule -> Auth: currentUser()
+Auth -> DB: Validasi token user
+DB --> Auth: User customer
+Auth --> Schedule: Data user
+Schedule -> DB: Query slot dan cek overlap booking
+DB --> Schedule: Slot tersedia/terpesan
+Schedule --> ScheduleRoute: Response jadwal
+ScheduleRoute --> Flutter: Daftar slot
+Flutter --> Customer: Tampilkan slot dan status ketersediaan
+Customer -> Flutter: Pilih slot tersedia dan durasi
+Flutter -> Route: POST /customer_booking.php + Bearer token
+Route -> Controller: handle()
+Controller -> Auth: requireRole(customer)
+Auth -> DB: Validasi token dan role
+DB --> Auth: User customer
+Auth --> Controller: Data user
+Controller -> Controller: Validasi tanggal, durasi, dan input
+Controller -> DB: Cari profil member customer
+DB --> Controller: Member ID
 
-Staff -> Flutter: Mengisi data booking
-Flutter -> API: Request pengecekan slot
-API -> MySQL: Cek lapangan, tanggal, dan jadwal
-MySQL --> API: Hasil pengecekan
-API --> Flutter: Slot tersedia atau terpesan
+group Transaksi booking
+  Controller -> DB: BEGIN
+  Controller -> DB: SELECT lapangan ... FOR UPDATE
+  DB --> Controller: Harga dan status lapangan
+  Controller -> DB: Ambil jadwal dan hitung akhir durasi
+  Controller -> Settings: hours()
+  Settings -> DB: Baca jam operasional
+  DB --> Settings: Jam buka/tutup atau NULL
+  Settings --> Controller: Pengaturan operasional
+  Controller -> DB: Cek overlap jadwal (tanggal ini dan hari sebelumnya)
+  DB --> Controller: Bentrok atau tersedia
 
-Staff -> Flutter: Menekan tombol Simpan
-Flutter -> API: POST /booking.php
-API -> MySQL: INSERT booking
-
-alt Slot tersedia
-  MySQL --> API: Data berhasil disimpan
-  API --> Flutter: Response booking berhasil
-  Flutter --> Staff: Menampilkan kode booking
-else Slot sudah terpakai
-  MySQL --> API: Duplicate key
-  API --> Flutter: Response slot tidak tersedia
-  Flutter --> Staff: Menampilkan pesan gagal
+  alt Slot bentrok / tidak tersedia
+    Controller -> DB: ROLLBACK
+    Controller --> Route: HTTP 409 + pesan slot tidak tersedia
+    Route --> Flutter: JSON error
+    Flutter -> Flutter: Hapus pilihan lama dan muat ulang slot
+    Flutter --> Customer: Minta pilih slot lain
+  else Slot tersedia
+    Controller -> DB: INSERT booking status pending
+    DB --> Controller: ID booking
+    Controller -> Notifications: Buat notifikasi booking
+    Notifications -> DB: INSERT notification
+    DB --> Notifications: Berhasil
+    Notifications --> Controller: Selesai
+    Controller -> DB: COMMIT
+    Controller --> Route: Kode booking dan total harga
+    Route --> Flutter: JSON berhasil
+    Flutter --> Customer: Buka layar pembayaran booking
+  end
 end
 @enduml

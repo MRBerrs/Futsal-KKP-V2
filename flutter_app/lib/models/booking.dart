@@ -13,6 +13,7 @@ class Booking {
     this.totalPaid = 0,
     this.paymentStatus,
     this.paymentVerification,
+    this.paymentNote,
   });
 
   final int id;
@@ -28,6 +29,7 @@ class Booking {
   final double totalPaid;
   final String? paymentStatus;
   final String? paymentVerification;
+  final String? paymentNote;
 
   factory Booking.fromJson(Map<String, dynamic> json) {
     return Booking(
@@ -44,6 +46,7 @@ class Booking {
       totalPaid: double.tryParse('${json['total_dibayar']}') ?? 0,
       paymentStatus: json['status_pembayaran']?.toString(),
       paymentVerification: json['status_verifikasi']?.toString(),
+      paymentNote: json['catatan_pembayaran']?.toString(),
     );
   }
 }

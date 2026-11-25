@@ -1,28 +1,42 @@
 @startuml
+title Activity Diagram - Booking Manual Admin
+
+|Admin|
 start
+:Buka menu Booking;
+:Pilih tanggal, member, lapangan, slot, dan durasi 1-4 jam;
+:Tekan Simpan;
 
-:Staff membuka menu Booking;
-:Memilih tanggal bermain;
-:Sistem menampilkan lapangan dan jadwal;
-:Staff memilih member;
-:Staff memilih lapangan;
-:Staff memilih jadwal;
-
-:Sistem memeriksa ketersediaan slot;
-
-if (Slot sudah terpesan?) then (Ya)
-  :Tampilkan pesan slot tidak tersedia;
+|Flutter App|
+:Validasi input wajib;
+if (Input valid?) then (Tidak)
+  :Tampilkan pesan validasi;
   stop
-else (Tidak)
-  :Hitung total harga;
-  :Staff mengisi catatan;
-  :Staff menekan tombol Simpan;
+else (Ya)
+  :Kirim POST booking.php;
 endif
 
-:Sistem membuat kode booking;
-:Sistem menyimpan data booking;
-:Sistem menetapkan status Pending;
-:Tampilkan pesan booking berhasil;
+|PHP API|
+:Validasi role dan data booking;
+:Mulai transaksi;
+:Kunci lapangan dan cek jadwal,
+jam operasional, serta rentang bentrok;
+if (Slot masih tersedia?) then (Tidak)
+  :Rollback transaksi;
+  :Kirim HTTP 409 - slot tidak tersedia;
+  |Flutter App|
+  :Tampilkan pesan dan muat ulang jadwal;
+  stop
+else (Ya)
+  :Hitung harga berdasarkan durasi;
+  :Simpan booking berstatus pending;
+  :Commit transaksi;
+  :Kirim kode booking dan total harga;
+endif
 
+|Flutter App|
+:Tampilkan konfirmasi booking;
+|Admin|
+:Periksa booking di daftar booking;
 stop
 @enduml

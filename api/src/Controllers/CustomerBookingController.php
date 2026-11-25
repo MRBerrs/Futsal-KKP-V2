@@ -24,14 +24,20 @@ final class CustomerBookingController
         }
 
         $input = Request::json();
-        $fieldId = (int)($input['lapangan_id'] ?? 0);
-        $scheduleId = (int)($input['jadwal_id'] ?? 0);
-        $date = trim((string)($input['tanggal_main'] ?? ''));
-        $duration = (float)($input['durasi_jam'] ?? 1);
+        $fieldId = filter_var($input['lapangan_id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
+        $scheduleId = filter_var($input['jadwal_id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
+        $dateInput = $input['tanggal_main'] ?? '';
+        if (!is_string($dateInput)) {
+            ApiResponse::json(false, 'Tanggal booking tidak valid', null, 422);
+        }
+        $date = trim($dateInput);
+        $durationInput = $input['durasi_jam'] ?? 1;
+        $duration = is_numeric($durationInput) ? (float)$durationInput : 0.0;
 
         $parsedDate = DateTime::createFromFormat('Y-m-d', $date);
         if ($fieldId < 1 || $scheduleId < 1 || !$parsedDate ||
-            $parsedDate->format('Y-m-d') !== $date || $duration <= 0 || $duration > 4) {
+            $parsedDate->format('Y-m-d') !== $date ||
+            !in_array($duration, [1.0, 2.0, 3.0, 4.0], true)) {
             ApiResponse::json(false, 'Data booking tidak valid', null, 422);
         }
 
@@ -39,15 +45,17 @@ final class CustomerBookingController
             ApiResponse::json(false, 'Tanggal booking tidak boleh sudah lewat', null, 422);
         }
 
-        $memberStatement = Database::connection()->prepare('SELECT id FROM members WHERE user_id = :user_id LIMIT 1');
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        $memberStatement = $pdo->prepare(
+            'SELECT id FROM members WHERE user_id = :user_id AND aktif = 1 LIMIT 1 FOR UPDATE'
+        );
         $memberStatement->execute(['user_id' => $user['id']]);
         $member = $memberStatement->fetch();
         if (!$member) {
-            ApiResponse::json(false, 'Profil member customer belum tersedia', null, 422);
+            $this->rejectTransaction($pdo, 'Profil member tidak tersedia atau tidak aktif', 422);
         }
 
-        $pdo = Database::connection();
-        $pdo->beginTransaction();
         $fieldStatement = $pdo->prepare(
             "SELECT harga_per_jam FROM lapangan
              WHERE id = :id AND status = 'aktif'
@@ -141,6 +149,12 @@ final class CustomerBookingController
                 (int)$user['id'],
                 'Booking berhasil dibuat',
                 'Booking ' . $code . ' berhasil dibuat dan menunggu proses selanjutnya.',
+                $bookingId,
+            );
+            NotificationService::createForRoles(
+                ['admin', 'staff'],
+                'Booking baru',
+                'Pelanggan membuat booking ' . $code . '. Periksa jadwal dan status pembayarannya.',
                 $bookingId,
             );
             $pdo->commit();

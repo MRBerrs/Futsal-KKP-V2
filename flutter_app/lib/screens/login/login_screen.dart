@@ -77,6 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _usernameController,
                       decoration: const InputDecoration(
                           labelText: 'Username atau email',
+                          helperText: 'Masuk dengan username atau email.',
                           border: OutlineInputBorder()),
                       validator: (value) => value == null || value.isEmpty
                           ? 'Username atau email wajib diisi'

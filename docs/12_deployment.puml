@@ -1,0 +1,39 @@
+@startuml
+title Deployment Diagram - jR Futsal
+left to right direction
+skinparam componentStyle rectangle
+
+node "Perangkat Pengguna" as Client {
+  artifact "Flutter App\nAndroid / iOS / Desktop" as FlutterApp
+}
+
+cloud "Internet" as Internet
+
+node "Web Server" as WebServer {
+  artifact "Domain API HTTPS" as Domain
+  node "Apache + PHP" as PHPHost {
+    artifact "REST API\napi/*.php" as API
+    folder "api/uploads/payments" as PaymentFiles
+  }
+  artifact "Environment config\nDB host/name/user/password" as Env
+}
+
+database "MySQL\nfutsal_booking" as MySQL
+
+FlutterApp --> Internet : HTTPS request\nAPI_BASE_URL
+Internet --> Domain
+Domain --> API : route request
+API --> MySQL : PDO / prepared statements
+API --> PaymentFiles : simpan dan baca bukti
+Env --> API : konfigurasi runtime
+
+note bottom of WebServer
+  Untuk development lokal, Ngrok dapat meneruskan HTTPS ke Apache Laragon.
+  Untuk production, gunakan domain HTTPS dan host server yang stabil.
+end note
+
+note bottom of Client
+  Pengguna: customer, staff, dan admin.
+  Database tidak diakses langsung oleh aplikasi Flutter.
+end note
+@enduml

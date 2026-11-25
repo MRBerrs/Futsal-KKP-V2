@@ -1,0 +1,64 @@
+@startuml
+title Activity Diagram - Pembayaran dan Verifikasi
+
+|Customer|
+start
+:Buka detail booking;
+:Pilih jumlah DP atau bayar penuh;
+:Pilih Transfer atau QRIS;
+:Lakukan pembayaran di aplikasi bank atau QRIS;
+:Kembali ke aplikasi dan unggah bukti;
+:Tekan Kirim Pembayaran;
+
+|Flutter App|
+:Kirim data pembayaran dan file bukti;
+
+|PHP API|
+:Validasi pemilik booking dan kunci booking;
+:Periksa pembayaran pending, sisa tagihan,
+minimal DP, metode, dan bukti;
+if (Data pembayaran valid?) then (Tidak)
+  :Rollback dan kirim alasan penolakan request;
+  |Flutter App|
+  :Tampilkan pesan agar customer memperbaiki input;
+  stop
+else (Ya)
+  :Simpan pembayaran berstatus pending;
+  :Kirim notifikasi dan commit transaksi;
+endif
+
+|Admin|
+:Buka daftar Pembayaran;
+:Lihat bukti transfer/QRIS;
+if (Bukti sah?) then (Ya)
+  :Setujui pembayaran;
+else (Tidak)
+  :Tolak pembayaran dan isi alasan;
+endif
+
+|PHP API|
+:Periksa ulang total pembayaran;
+if (Persetujuan membuat total melebihi tagihan?) then (Ya)
+  :Rollback dan kirim HTTP 409;
+  |Admin|
+  :Tampilkan pesan konflik pembayaran;
+  stop
+else (Tidak)
+  :Simpan status verifikasi dan catatan Admin;
+  if (Disetujui?) then (Ya)
+    :Ubah status booking menjadi konfirmasi;
+  else (Tidak)
+    :Pertahankan booking dan simpan alasan penolakan;
+  endif
+  :Buat notifikasi dan commit transaksi;
+endif
+
+|Customer|
+:Muat ulang Booking Saya;
+if (Pembayaran ditolak?) then (Ya)
+  :Lihat alasan Admin dan kirim pembayaran baru;
+else (Tidak)
+  :Lihat status pembayaran terbaru;
+endif
+stop
+@enduml

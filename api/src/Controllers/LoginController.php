@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Core\ApiResponse;
 use App\Core\Database;
 use App\Core\Request;
+use App\Services\LoginAttemptLimiter;
 
 final class LoginController
 {
@@ -16,14 +17,32 @@ final class LoginController
         }
 
         $input = Request::json();
-        $identifier = trim((string)($input['username'] ?? $input['identifier'] ?? ''));
-        $password = (string)($input['password'] ?? '');
+        $identifierInput = $input['username'] ?? $input['identifier'] ?? '';
+        $passwordInput = $input['password'] ?? '';
+        if (!is_string($identifierInput) || !is_string($passwordInput)) {
+            ApiResponse::json(false, 'Username/email dan password tidak valid', null, 422);
+        }
+        $identifier = trim($identifierInput);
+        $password = $passwordInput;
 
-        if ($identifier === '' || $password === '') {
+        if ($identifier === '' || strlen($identifier) > 200 ||
+            $password === '' || strlen($password) > 72) {
             ApiResponse::json(false, 'Username/email dan password wajib diisi', null, 422);
         }
 
-        $statement = Database::connection()->prepare(
+        $pdo = Database::connection();
+        $attemptKey = LoginAttemptLimiter::key($identifier);
+        LoginAttemptLimiter::cleanup($pdo);
+        if (LoginAttemptLimiter::isBlocked($pdo, $attemptKey)) {
+            ApiResponse::json(
+                false,
+                'Terlalu banyak percobaan login. Coba lagi nanti.',
+                null,
+                429,
+            );
+        }
+
+        $statement = $pdo->prepare(
             'SELECT id, username, password_hash, nama, email, no_telepon, role FROM users
              WHERE (username = :username OR LOWER(email) = :email) AND aktif = 1 LIMIT 1'
         );
@@ -34,12 +53,14 @@ final class LoginController
         $user = $statement->fetch();
 
         if (!$user || !password_verify($password, $user['password_hash'])) {
+            LoginAttemptLimiter::recordFailure($pdo, $attemptKey);
             ApiResponse::json(false, 'Username atau password salah', null, 401);
         }
 
+        LoginAttemptLimiter::clear($pdo, $attemptKey);
         $plainToken = bin2hex(random_bytes(32));
-        Database::connection()->exec('DELETE FROM api_tokens WHERE expires_at < NOW()');
-        $tokenStatement = Database::connection()->prepare(
+        $pdo->exec('DELETE FROM api_tokens WHERE expires_at < NOW()');
+        $tokenStatement = $pdo->prepare(
             'INSERT INTO api_tokens (user_id, token, expires_at)
              VALUES (:user_id, :token, DATE_ADD(NOW(), INTERVAL 7 DAY))'
         );
