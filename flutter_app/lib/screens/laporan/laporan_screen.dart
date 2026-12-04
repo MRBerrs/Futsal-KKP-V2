@@ -47,6 +47,8 @@ class _LaporanScreenState extends State<LaporanScreen> {
         'pembayaran': {
           'total_transaksi': report.totalPayments,
           'total_pembayaran': report.paymentValue,
+          'total_pengembalian': report.refundValue,
+          'pendapatan_bersih': report.netRevenue,
         },
         'lapangan_paling_digunakan': report.fieldUsage
             .map((item) => {
@@ -266,8 +268,12 @@ class _LaporanScreenState extends State<LaporanScreen> {
                 icon: Icons.payments,
                 values: {
                   'Total transaksi': report.totalPayments,
-                  'Total pembayaran':
+                  'Pembayaran masuk':
                       'Rp ${report.paymentValue.toStringAsFixed(0)}',
+                  'Dana dikembalikan':
+                      'Rp ${report.refundValue.toStringAsFixed(0)}',
+                  'Pendapatan bersih':
+                      'Rp ${report.netRevenue.toStringAsFixed(0)}',
                 },
               ),
               Card(

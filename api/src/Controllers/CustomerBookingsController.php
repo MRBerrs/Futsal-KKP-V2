@@ -6,10 +6,6 @@ namespace App\Controllers;
 use App\Auth\AuthService;
 use App\Core\ApiResponse;
 use App\Core\Database;
-use App\Core\Request;
-use App\Services\NotificationService;
-use PDO;
-use Throwable;
 
 final class CustomerBookingsController
 {
@@ -31,7 +27,12 @@ final class CustomerBookingsController
                             ELSE 'belum_bayar'
                         END AS status_pembayaran,
                         p_state.status_verifikasi,
-                        p_state.catatan_admin AS catatan_pembayaran
+                        p_state.catatan_admin AS catatan_pembayaran,
+                        cancellation.status AS status_pembatalan,
+                        cancellation.alasan AS alasan_pembatalan,
+                        cancellation.catatan_admin AS catatan_admin_pembatalan,
+                        refunds.status AS status_refund,
+                        refunds.jumlah AS jumlah_refund
                  FROM booking b
                  INNER JOIN lapangan l ON l.id = b.lapangan_id
                  INNER JOIN jadwal j ON j.id = b.jadwal_id
@@ -48,6 +49,12 @@ final class CustomerBookingsController
                      ORDER BY (p2.status_verifikasi = 'pending') DESC,
                               p2.updated_at DESC, p2.id DESC LIMIT 1
                  )
+                 LEFT JOIN booking_cancellation_requests cancellation ON cancellation.id = (
+                     SELECT cr.id FROM booking_cancellation_requests cr
+                     WHERE cr.booking_id = b.id ORDER BY cr.id DESC LIMIT 1
+                 )
+                 LEFT JOIN booking_refunds refunds
+                    ON refunds.cancellation_request_id = cancellation.id
                  WHERE m.user_id = :user_id
                  ORDER BY b.tanggal_main DESC, j.jam_mulai DESC"
             );
@@ -56,92 +63,14 @@ final class CustomerBookingsController
         }
 
         if ($method === 'PUT') {
-            $input = Request::json();
-            $bookingId = filter_var($input['booking_id'] ?? null, FILTER_VALIDATE_INT) ?: 0;
-            if ($bookingId < 1) {
-                ApiResponse::json(false, 'ID booking tidak valid', null, 422);
-            }
-            $reasonInput = $input['alasan'] ?? 'Dibatalkan oleh customer';
-            $reason = is_string($reasonInput)
-                ? trim($reasonInput)
-                : 'Dibatalkan oleh customer';
-
-            $pdo = Database::connection();
-            $pdo->beginTransaction();
-            try {
-                $statement = $pdo->prepare(
-                    "SELECT b.id, b.kode_booking, b.status, b.tanggal_main
-                     FROM booking b
-                     INNER JOIN members m ON m.id = b.member_id
-                     WHERE b.id = :booking_id AND m.user_id = :user_id
-                     FOR UPDATE"
-                );
-                $statement->execute([
-                    'booking_id' => $bookingId,
-                    'user_id' => $user['id'],
-                ]);
-                $booking = $statement->fetch();
-                if (!$booking) {
-                    $this->rejectTransaction($pdo, 'Booking tidak ditemukan', 404);
-                }
-                if (in_array($booking['status'], ['selesai', 'batal'], true) ||
-                    $booking['tanggal_main'] <= date('Y-m-d')) {
-                    $this->rejectTransaction(
-                        $pdo,
-                        'Booking tidak dapat dibatalkan (sudah selesai, batal, atau hari-H)',
-                        422,
-                    );
-                }
-
-                $paymentStatement = $pdo->prepare(
-                    "SELECT status_verifikasi FROM pembayaran
-                     WHERE booking_id = :booking_id
-                       AND status_verifikasi IN ('pending', 'disetujui')
-                     ORDER BY (status_verifikasi = 'pending') DESC
-                     LIMIT 1"
-                );
-                $paymentStatement->execute(['booking_id' => $bookingId]);
-                $paymentStatus = $paymentStatement->fetchColumn();
-                if ($paymentStatus !== false) {
-                    $message = $paymentStatus === 'pending'
-                        ? 'Pembayaran masih menunggu verifikasi. Hubungi Admin untuk membatalkan booking.'
-                        : 'Booking sudah memiliki pembayaran. Hubungi Admin untuk mengurus pembatalan atau pengembalian dana.';
-                    $this->rejectTransaction($pdo, $message, 409);
-                }
-
-                $update = $pdo->prepare(
-                    "UPDATE booking SET status = 'batal', dibatalkan_pada = NOW(),
-                     alasan_batal = :alasan WHERE id = :id"
-                );
-                $update->execute([
-                    'id' => $bookingId,
-                    'alasan' => $reason,
-                ]);
-                NotificationService::createForRoles(
-                    ['admin', 'staff'],
-                    'Booking dibatalkan pelanggan',
-                    'Pelanggan membatalkan booking ' . $booking['kode_booking'] .
-                        '. Periksa kembali jadwal lapangan.',
-                    $bookingId,
-                );
-                $pdo->commit();
-            } catch (Throwable $exception) {
-                if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
-                }
-                throw $exception;
-            }
-            ApiResponse::json(true, 'Booking berhasil dibatalkan');
+            ApiResponse::json(
+                false,
+                'Pembatalan sekarang harus diajukan dan menunggu persetujuan Admin. Gunakan versi aplikasi terbaru.',
+                null,
+                410,
+            );
         }
 
         ApiResponse::json(false, 'Method tidak diizinkan', null, 405);
-    }
-
-    private function rejectTransaction(PDO $pdo, string $message, int $status): never
-    {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        ApiResponse::json(false, $message, null, $status);
     }
 }

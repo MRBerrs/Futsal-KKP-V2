@@ -45,7 +45,9 @@ final class CustomerPaymentController
         $pdo = Database::connection();
         $pdo->beginTransaction();
         $bookingStatement = $pdo->prepare(
-            "SELECT b.id, b.kode_booking, b.total_harga, b.status, m.user_id
+            "SELECT b.id, b.kode_booking, b.total_harga, b.status, m.user_id,
+                    (SELECT cr.status FROM booking_cancellation_requests cr
+                     WHERE cr.booking_id = b.id ORDER BY cr.id DESC LIMIT 1) AS status_pembatalan
              FROM booking b INNER JOIN members m ON m.id = b.member_id
              WHERE b.id = :booking_id AND m.user_id = :user_id
              FOR UPDATE"
@@ -60,6 +62,13 @@ final class CustomerPaymentController
                 $pdo,
                 'Pembayaran tidak dapat dikirim untuk booking yang sudah batal atau selesai',
                 422,
+            );
+        }
+        if ($booking['status_pembatalan'] === 'pending') {
+            $this->rejectTransaction(
+                $pdo,
+                'Pembayaran dikunci selama permintaan pembatalan menunggu keputusan Admin',
+                409,
             );
         }
 

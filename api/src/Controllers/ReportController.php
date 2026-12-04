@@ -52,6 +52,18 @@ final class ReportController
         $paymentStatement->execute(['dari' => $from, 'sampai' => $to]);
         $payment = $paymentStatement->fetch();
 
+        $refundStatement = Database::connection()->prepare(
+            "SELECT COALESCE(SUM(jumlah), 0) AS total_pengembalian
+             FROM booking_refunds
+             WHERE status = 'dikembalikan'
+               AND dikembalikan_pada >= :dari
+               AND dikembalikan_pada < DATE_ADD(:sampai, INTERVAL 1 DAY)"
+        );
+        $refundStatement->execute(['dari' => $from, 'sampai' => $to]);
+        $payment['total_pengembalian'] = $refundStatement->fetchColumn() ?: 0;
+        $payment['pendapatan_bersih'] = (float)$payment['total_pembayaran'] -
+            (float)$payment['total_pengembalian'];
+
         $fieldStatement = Database::connection()->prepare(
             "SELECT l.id, l.nama, COUNT(b.id) AS total_booking,
                     COALESCE(SUM(b.durasi_jam), 0) AS total_jam

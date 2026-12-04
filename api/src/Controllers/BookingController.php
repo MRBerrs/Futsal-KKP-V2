@@ -28,7 +28,14 @@ final class BookingController
                         m.nama AS nama_member, l.nama AS nama_lapangan,
                         j.jam_mulai, j.jam_selesai,
                         COALESCE(paid.total_dibayar, 0) AS total_dibayar,
-                        COALESCE(pending.has_pending, 0) AS ada_pembayaran_pending
+                        COALESCE(pending.has_pending, 0) AS ada_pembayaran_pending,
+                        cancellation.id AS permintaan_pembatalan_id,
+                        cancellation.status AS status_pembatalan,
+                        cancellation.alasan AS alasan_pembatalan,
+                        cancellation.catatan_admin AS catatan_admin_pembatalan,
+                        refunds.id AS refund_id,
+                        refunds.jumlah AS jumlah_refund,
+                        refunds.status AS status_refund
                  FROM booking b
                  INNER JOIN members m ON m.id = b.member_id
                  INNER JOIN lapangan l ON l.id = b.lapangan_id
@@ -43,6 +50,12 @@ final class BookingController
                      FROM pembayaran WHERE status_verifikasi = 'pending'
                      GROUP BY booking_id
                  ) pending ON pending.booking_id = b.id
+                 LEFT JOIN booking_cancellation_requests cancellation ON cancellation.id = (
+                     SELECT cr.id FROM booking_cancellation_requests cr
+                     WHERE cr.booking_id = b.id ORDER BY cr.id DESC LIMIT 1
+                 )
+                 LEFT JOIN booking_refunds refunds
+                    ON refunds.cancellation_request_id = cancellation.id
                  ORDER BY b.tanggal_main DESC, j.jam_mulai DESC"
             );
             ApiResponse::json(true, 'Data booking berhasil dimuat', $statement->fetchAll());
@@ -219,6 +232,18 @@ final class BookingController
                 }
 
                 if ($status === 'batal') {
+                    $cancellationStatement = $pdo->prepare(
+                        "SELECT status FROM booking_cancellation_requests
+                         WHERE booking_id = :booking_id ORDER BY id DESC LIMIT 1"
+                    );
+                    $cancellationStatement->execute(['booking_id' => $id]);
+                    if ($cancellationStatement->fetchColumn() === 'pending') {
+                        $this->rejectTransaction(
+                            $pdo,
+                            'Proses permintaan pembatalan melalui menu Pembatalan Booking agar refund tercatat.',
+                            409,
+                        );
+                    }
                     $paymentStatement = $pdo->prepare(
                         "SELECT status_verifikasi FROM pembayaran
                          WHERE booking_id = :booking_id

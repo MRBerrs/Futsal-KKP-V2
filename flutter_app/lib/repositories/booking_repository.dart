@@ -14,7 +14,8 @@ class BookingRepository {
         .toList();
   }
 
-  Future<void> updateStatus({required int bookingId, required String status}) async {
+  Future<void> updateStatus(
+      {required int bookingId, required String status}) async {
     await _client.request('booking.php', method: 'PUT', body: {
       'id': bookingId,
       'status': status,
@@ -43,10 +44,19 @@ class BookingRepository {
     });
   }
 
-  Future<void> cancelBooking(int bookingId, {String reason = 'Dibatalkan oleh customer'}) async {
-    await _client.request('my_bookings.php', method: 'PUT', body: {
+  Future<void> cancelBooking(
+    int bookingId, {
+    required String reason,
+    String? bankName,
+    String? accountName,
+    String? accountNumber,
+  }) async {
+    await _client.request('booking_cancellations.php', method: 'POST', body: {
       'booking_id': bookingId,
       'alasan': reason,
+      'bank_tujuan': bankName,
+      'nama_pemilik_rekening': accountName,
+      'nomor_rekening': accountNumber,
     });
   }
 }

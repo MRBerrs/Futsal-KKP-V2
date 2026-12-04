@@ -51,11 +51,13 @@ final class PaymentController
             $pdo->beginTransaction();
             try {
                 $bookingStatement = $pdo->prepare(
-                    'SELECT b.total_harga, b.status, b.kode_booking, m.user_id
+                    "SELECT b.total_harga, b.status, b.kode_booking, m.user_id,
+                            (SELECT cr.status FROM booking_cancellation_requests cr
+                             WHERE cr.booking_id = b.id ORDER BY cr.id DESC LIMIT 1) AS status_pembatalan
                      FROM booking b
                      INNER JOIN members m ON m.id = b.member_id
                      WHERE b.id = :id
-                     FOR UPDATE'
+                     FOR UPDATE"
                 );
                 $bookingStatement->execute(['id' => $bookingId]);
                 $booking = $bookingStatement->fetch();
@@ -67,6 +69,13 @@ final class PaymentController
                         $pdo,
                         'Pembayaran tidak dapat dicatat untuk booking yang sudah dibatalkan',
                         422,
+                    );
+                }
+                if ($booking['status_pembatalan'] === 'pending') {
+                    $this->rejectTransaction(
+                        $pdo,
+                        'Pembayaran dikunci selama permintaan pembatalan menunggu keputusan Admin',
+                        409,
                     );
                 }
 

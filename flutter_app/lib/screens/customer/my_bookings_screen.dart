@@ -76,26 +76,109 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
   }
 
   Future<void> _cancel(Booking booking) async {
+    final formKey = GlobalKey<FormState>();
+    var reason = '';
+    var bank = '';
+    var accountName = '';
+    var accountNumber = '';
+    final needsRefundDestination = booking.totalPaid > 0 ||
+        booking.hasPendingPayment ||
+        booking.paymentVerification == 'pending';
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Batalkan booking?'),
-        content: Text('Booking ${booking.code} akan dibatalkan.'),
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: const Text('Ajukan pembatalan'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Booking ${booking.code} tetap aktif sampai Admin memberi keputusan.',
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                maxLength: 1000,
+                decoration: const InputDecoration(labelText: 'Alasan'),
+                onChanged: (value) => reason = value,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Alasan pembatalan wajib diisi'
+                    : null,
+              ),
+              if (needsRefundDestination) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Pembayaran terverifikasi: ${_rupiah(booking.totalPaid)}. Isi rekening tujuan refund.',
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  maxLength: 100,
+                  decoration: const InputDecoration(labelText: 'Bank tujuan'),
+                  onChanged: (value) => bank = value,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Bank tujuan wajib diisi'
+                      : null,
+                ),
+                TextFormField(
+                  maxLength: 150,
+                  decoration: const InputDecoration(
+                    labelText: 'Nama pemilik rekening',
+                  ),
+                  onChanged: (value) => accountName = value,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Nama pemilik rekening wajib diisi'
+                      : null,
+                ),
+                TextFormField(
+                  maxLength: 64,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Nomor rekening',
+                  ),
+                  onChanged: (value) => accountNumber = value,
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'Nomor rekening wajib diisi'
+                      : null,
+                ),
+              ],
+            ],
+          ),
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Tidak')),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Kembali'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Batalkan')),
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(dialogContext, true);
+              }
+            },
+            child: const Text('Kirim permintaan'),
+          ),
         ],
       ),
     );
     if (confirmed != true) return;
     try {
-      await _repository.cancelBooking(booking.id);
+      await _repository.cancelBooking(
+        booking.id,
+        reason: reason,
+        bankName: needsRefundDestination ? bank : null,
+        accountName: needsRefundDestination ? accountName : null,
+        accountNumber: needsRefundDestination ? accountNumber : null,
+      );
       if (!mounted) return;
       _reload();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content:
+              Text('Permintaan dikirim. Booking menunggu persetujuan Admin.'),
+        ),
+      );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -151,6 +234,15 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
     return booking.paymentStatus ?? 'belum_bayar';
   }
 
+  String _rupiah(double amount) {
+    final digits = amount.round().toString();
+    final grouped = digits.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => '.',
+    );
+    return 'Rp $grouped';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -191,8 +283,8 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                 final status = booking.status;
                 final paymentStatus = _paymentStatusLabel(booking);
                 final canCancel = !['selesai', 'batal'].contains(status) &&
-                    !['dp', 'lunas'].contains(booking.paymentStatus) &&
-                    booking.paymentVerification != 'pending' &&
+                    !['pending', 'disetujui']
+                        .contains(booking.cancellationStatus) &&
                     booking.date.compareTo(
                             DateTime.now().toIso8601String().substring(0, 10)) >
                         0;
@@ -250,20 +342,52 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                                 style: const TextStyle(color: AppTheme.danger),
                               ),
                             ),
-                          if (booking.paymentVerification == 'pending' ||
-                              booking.paymentStatus == 'dp' ||
-                              booking.paymentStatus == 'lunas')
+                          if (booking.cancellationStatus == 'pending')
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Menunggu persetujuan Admin. Booking tetap aktif sampai keputusan dibuat.',
+                                    style: TextStyle(
+                                      color: _paymentStatusColor('pending'),
+                                    ),
+                                  ),
+                                  if (booking.cancellationReason?.isNotEmpty ==
+                                      true)
+                                    Text(
+                                        'Alasan: ${booking.cancellationReason}'),
+                                ],
+                              ),
+                            ),
+                          if (booking.cancellationStatus == 'disetujui') ...[
+                            const Padding(
+                              padding: EdgeInsets.only(top: 4),
+                              child: Text('Pembatalan disetujui'),
+                            ),
+                            if (booking.refundStatus == 'menunggu')
+                              Text(
+                                'Refund menunggu: ${_rupiah(booking.refundAmount)}',
+                              )
+                            else if (booking.refundStatus == 'dikembalikan')
+                              Text(
+                                'Refund dikembalikan: ${_rupiah(booking.refundAmount)}',
+                              ),
+                          ],
+                          if (booking.cancellationStatus == 'ditolak')
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
-                                'Untuk membatalkan booking yang memiliki pembayaran, hubungi Admin.',
-                                style: Theme.of(context).textTheme.bodySmall,
+                                'Permintaan pembatalan ditolak${booking.cancellationNote?.isNotEmpty == true ? ': ${booking.cancellationNote}' : ''}',
+                                style: const TextStyle(color: AppTheme.danger),
                               ),
                             ),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              if (booking.paymentStatus != 'lunas' &&
+                              if (booking.cancellationStatus != 'pending' &&
+                                  booking.paymentStatus != 'lunas' &&
                                   booking.paymentVerification != 'pending' &&
                                   status != 'batal' &&
                                   status != 'selesai')
@@ -288,7 +412,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen>
                                 TextButton.icon(
                                   onPressed: () => _cancel(booking),
                                   icon: const Icon(Icons.cancel_outlined),
-                                  label: const Text('Batalkan'),
+                                  label: const Text('Ajukan pembatalan'),
                                 ),
                             ],
                           ),

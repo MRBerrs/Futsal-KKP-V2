@@ -14,6 +14,12 @@ class Booking {
     this.paymentStatus,
     this.paymentVerification,
     this.paymentNote,
+    this.cancellationStatus,
+    this.cancellationReason,
+    this.cancellationNote,
+    this.refundStatus,
+    this.refundAmount = 0,
+    this.hasPendingPayment = false,
   });
 
   final int id;
@@ -30,6 +36,12 @@ class Booking {
   final String? paymentStatus;
   final String? paymentVerification;
   final String? paymentNote;
+  final String? cancellationStatus;
+  final String? cancellationReason;
+  final String? cancellationNote;
+  final String? refundStatus;
+  final double refundAmount;
+  final bool hasPendingPayment;
 
   factory Booking.fromJson(Map<String, dynamic> json) {
     return Booking(
@@ -47,6 +59,13 @@ class Booking {
       paymentStatus: json['status_pembayaran']?.toString(),
       paymentVerification: json['status_verifikasi']?.toString(),
       paymentNote: json['catatan_pembayaran']?.toString(),
+      cancellationStatus: json['status_pembatalan']?.toString(),
+      cancellationReason: json['alasan_pembatalan']?.toString(),
+      cancellationNote: json['catatan_admin_pembatalan']?.toString(),
+      refundStatus: json['status_refund']?.toString(),
+      refundAmount: double.tryParse('${json['jumlah_refund']}') ?? 0,
+      hasPendingPayment: json['ada_pembayaran_pending'] == true ||
+          json['ada_pembayaran_pending']?.toString() == '1',
     );
   }
 }

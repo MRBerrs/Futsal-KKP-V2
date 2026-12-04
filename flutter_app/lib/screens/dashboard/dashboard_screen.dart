@@ -16,6 +16,7 @@ import '../customer/my_bookings_screen.dart';
 import '../customer/profile_screen.dart';
 import '../notifikasi/notification_screen.dart';
 import '../feedback/feedback_screen.dart';
+import '../booking/booking_cancellations_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -227,6 +228,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 if (isAdmin) ...[
+                  _ActionTile(
+                      icon: Icons.event_busy_outlined,
+                      title: 'Pembatalan Booking',
+                      subtitle: 'Tinjau permintaan dan proses refund',
+                      onTap: () =>
+                          _openPage(const BookingCancellationsScreen())),
                   _ActionTile(
                       icon: Icons.groups_outlined,
                       title: 'Data Member',

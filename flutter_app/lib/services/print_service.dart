@@ -404,7 +404,20 @@ class PrintService {
             ['Total Booking', booking['total_booking'] ?? 0],
             ['Nilai Booking', _formatRupiah(booking['nilai_booking'])],
             ['Total Transaksi', payment['total_transaksi'] ?? 0],
-            ['Total Pembayaran', _formatRupiah(payment['total_pembayaran'])],
+            ['Pembayaran Masuk', _formatRupiah(payment['total_pembayaran'])],
+            [
+              'Dana Dikembalikan',
+              _formatRupiah(payment['total_pengembalian']),
+            ],
+            [
+              'Pendapatan Bersih',
+              _formatRupiah(
+                payment['pendapatan_bersih'] ??
+                    ((num.tryParse('${payment['total_pembayaran']}') ?? 0) -
+                        (num.tryParse('${payment['total_pengembalian']}') ??
+                            0)),
+              ),
+            ],
           ],
         ),
         pw.SizedBox(height: 18),
@@ -527,7 +540,7 @@ class PrintService {
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.center,
           children: [
-            pw.Text('${metadata.city}, ${_dateLabel(DateTime.now())}',
+            pw.Text(formatSignatureDate(metadata.city, DateTime.now()),
                 textAlign: pw.TextAlign.center),
             pw.SizedBox(height: 4),
             pw.Text(metadata.responsibleRole, textAlign: pw.TextAlign.center),
@@ -569,6 +582,19 @@ class PrintService {
       'Desember',
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
+  }
+
+  static String formatSignatureDate(String city, DateTime date) {
+    const weekdays = [
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+      'Minggu',
+    ];
+    return '$city, ${weekdays[date.weekday - 1]}, ${_dateLabel(date)}';
   }
 
   static String _formatRupiah(Object? value) {

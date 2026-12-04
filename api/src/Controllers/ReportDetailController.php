@@ -53,7 +53,10 @@ final class ReportDetailController
             $statement = Database::connection()->prepare(
                 "SELECT l.nama AS nama_lapangan,
                         COUNT(DISTINCT b.id) AS total_booking,
-                        COALESCE(SUM(p.total_disetujui), 0) AS total_pendapatan
+                        COALESCE(SUM(p.total_disetujui), 0) AS total_pembayaran,
+                        COALESCE(SUM(r.total_refund), 0) AS total_pengembalian,
+                        COALESCE(SUM(p.total_disetujui), 0) -
+                          COALESCE(SUM(r.total_refund), 0) AS total_pendapatan
                  FROM lapangan l
                  LEFT JOIN booking b ON b.lapangan_id = l.id
                     AND b.tanggal_main BETWEEN :dari AND :sampai
@@ -64,6 +67,14 @@ final class ReportDetailController
                      WHERE status_verifikasi = 'disetujui'
                      GROUP BY booking_id
                  ) p ON p.booking_id = b.id
+                 LEFT JOIN (
+                     SELECT cr.booking_id, SUM(r.jumlah) AS total_refund
+                     FROM booking_refunds r
+                     INNER JOIN booking_cancellation_requests cr
+                        ON cr.id = r.cancellation_request_id
+                     WHERE r.status = 'dikembalikan'
+                     GROUP BY cr.booking_id
+                 ) r ON r.booking_id = b.id
                  GROUP BY l.id, l.nama
                  ORDER BY total_pendapatan DESC, l.nama ASC"
             );

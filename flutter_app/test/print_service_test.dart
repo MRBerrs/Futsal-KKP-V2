@@ -4,6 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:futsal_app/services/print_service.dart';
 
 void main() {
+  test('formats Indonesian report signature with city and weekday', () {
+    expect(
+      PrintService.formatSignatureDate('Jakarta', DateTime(2026, 12, 2)),
+      'Jakarta, Rabu, 2 Desember 2026',
+    );
+  });
+
   test('generates valid PDF bytes for receipts, invoices and reports',
       () async {
     final documents = <List<int>>[
