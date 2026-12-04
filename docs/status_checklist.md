@@ -101,7 +101,7 @@
 
 - [x] `dart analyze lib` tanpa issue.
 - [x] `dart analyze lib test` tanpa issue.
-- [x] `flutter test` (18 test lulus, termasuk status pembayaran customer/admin).
+- [x] `flutter test` (suite unit dan widget mencakup booking, pembayaran, feedback, notifikasi, dan cetak PDF).
 - [x] PHP lint seluruh endpoint berhasil.
 - [x] File debug PHP dihapus.
 - [ ] Black Box runtime seluruh alur.
